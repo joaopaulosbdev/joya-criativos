@@ -4,6 +4,14 @@ function orderNumber(order) {
   return '#' + order.id.slice(-8).toUpperCase()
 }
 
+function deliveryAddress(address) {
+  if (!address) return 'Endereço a combinar'
+  if (typeof address === 'string') return address
+  const {street,number,extra,district,city,state,cep} = address
+  return [street + ', ' + number,extra,district,city + ' - ' + state,'CEP ' + cep.slice(0,5) + '-' + cep.slice(5)]
+    .filter(Boolean).join('\n')
+}
+
 function orderCard(order, change) {
   const card = document.createElement('details')
   card.className = 'order'
@@ -17,7 +25,7 @@ function orderCard(order, change) {
   badge.textContent = order.status
   badge.dataset.stage = order.status
   card.querySelector('.lines').textContent = order.summary
-  card.querySelector('.destination').textContent = [name,phone,address || 'Endereço a combinar'].join('\n')
+  card.querySelector('.destination').textContent = [name,phone,deliveryAddress(address)].join('\n')
   const body = card.querySelector('div')
   if (change) {
     const label = document.createElement('label')

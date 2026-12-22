@@ -33,17 +33,23 @@ test('Dados obrigatórios, revisão e acompanhamento', async ({page}) => {
     })
   })
   await page.getByText('Confirmar pedido').click()
-  await expect(page.locator('input:invalid')).toHaveCount(2)
+  await expect(page.locator('dialog :is(input,select):invalid')).toHaveCount(7)
   await page.getByLabel('Nome completo').fill('Ana Silva')
   await expect(page.getByLabel('Telefone')).not.toBeEditable()
-  const address = page.getByLabel('Endereço para entrega')
-  await expect(address).toHaveJSProperty('required',true)
-  await address.fill('   ')
+  await page.route('https://viacep.com.br/ws/01001000/json/', route => route.fulfill({
+    json:{logradouro:'Praça da Sé',bairro:'Sé',localidade:'São Paulo',uf:'SP'}
+  }))
+  await page.getByLabel('CEP',{exact:true}).fill('01001000')
+  await expect(page.getByLabel('Rua',{exact:true})).toHaveValue('Praça da Sé')
+  await expect(page.getByLabel('Estado')).toHaveValue('SP')
+  await page.getByLabel('Número').fill('   ')
   await page.getByText('Confirmar pedido').click()
   await expect(page.getByRole('alert')).toContainText('endereço')
-  await address.fill('Rua Um, 123, Centro')
+  await page.getByLabel('Número').fill('123')
   await page.getByText('Confirmar pedido').click()
-  expect(await page.evaluate(() => window.order.customer.address)).toBe('Rua Um, 123, Centro')
+  expect(await page.evaluate(() => window.order.customer.address)).toEqual({
+    cep:'01001000',street:'Praça da Sé',number:'123',district:'Sé',city:'São Paulo',state:'SP',extra:''
+  })
   const link = await page.getByRole('link',{name:/WhatsApp/}).getAttribute('href')
   const text = new URL(link!).searchParams.get('text')
   expect(text).toContain('2x Topo de bolo Safari')
@@ -53,5 +59,27 @@ test('Dados obrigatórios, revisão e acompanhamento', async ({page}) => {
     document.querySelector('dialog').replaceChildren(row)
   })
   await expect(page.locator('dialog')).toContainText('Confeccionando')
+  await expect(page.locator('dialog')).toContainText('Praça da Sé, 123')
   expect(await page.locator('dialog select').count()).toBe(0)
+})
+
+test('CEP indisponível permite preencher à mão e preservar o complemento', async ({page}) => {
+  await page.goto(pathToFileURL('index.html').href)
+  await page.route('https://viacep.com.br/**',route => route.abort())
+  await page.evaluate(() => {
+    deliveryForm({phone:'82999999999',name:'Ana',address:'Rua antiga, 12'},false,async customer => {
+      window.savedProfile = customer
+    })
+  })
+  await expect(page.locator('dialog')).toContainText('Rua antiga, 12')
+  await page.getByLabel('CEP',{exact:true}).fill('57000-000')
+  await expect(page.locator('dialog [role=status]')).toContainText('manualmente')
+  await page.getByLabel('Rua',{exact:true}).fill('Rua Nova')
+  await page.getByLabel('Número').fill('32A')
+  await page.getByLabel('Bairro').fill('Centro')
+  await page.getByLabel('Cidade').fill('Maceió')
+  await page.getByLabel('Estado').selectOption('AL')
+  await page.getByLabel('Complemento').fill('Bloco B')
+  await page.getByText('Salvar cadastro').click()
+  expect(await page.evaluate(() => window.savedProfile.address.extra)).toBe('Bloco B')
 })

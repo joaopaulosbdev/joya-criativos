@@ -107,28 +107,22 @@ function deliveryForm(customer,checkout,save) {
   show(checkout ? 'Confirmar entrega' : 'Meu cadastro',`<form class="delivery">
     <label>Nome completo<input name="name" autocomplete="name" required maxlength="100"></label>
     <label>Telefone com DDD<input name="phone" type="tel" readonly></label>
-    <label>Endereço para entrega ${checkout ? '(obrigatório)' : '(opcional)'}
-      <input name="address" autocomplete="street-address" ${checkout ? 'required' : ''} maxlength="300" placeholder="Rua, número, bairro, cidade e CEP"></label>
+    <fieldset class="address"></fieldset>
     <p class="lines"></p><p role="alert"></p>
     <button class="primary">${checkout ? 'Confirmar pedido' : 'Salvar cadastro'}</button>
   </form>`)
   const form = modal.querySelector('form')
   const fields = form.elements
-  for (const key of ['name','phone','address']) fields.namedItem(key).value = customer[key] || ''
+  for (const key of ['name','phone']) fields.namedItem(key).value = customer[key] || ''
+  const readAddress = addressFields(form,customer.address,checkout)
   form.querySelector('.lines').textContent = checkout ? summary + '\n\nValores e entrega sujeitos à confirmação da Joya.' :
     'A Joya usa esses dados para atender e entregar suas encomendas.'
   form.onsubmit = async event => {
     event.preventDefault()
     const alert = form.querySelector('[role=alert]')
-    const details = Object.fromEntries(new FormData(form))
-    details.name = details.name.trim()
-    details.address = details.address.trim()
-    if (checkout && !details.address) {
-      alert.textContent = 'Informe o endereço para entrega.'
-      fields.address.focus()
-      return
-    }
-    details.phone = normalizePhone(details.phone)
+    const address = readAddress()
+    if (address === null) return
+    const details = {name:fields.namedItem('name').value.trim(),phone:normalizePhone(fields.phone.value),address}
     if (details.name.length < 2 || !/^[1-9]\d{9,10}$/.test(details.phone)) {
       alert.textContent = 'Confira seu nome e telefone com DDD.'
       return

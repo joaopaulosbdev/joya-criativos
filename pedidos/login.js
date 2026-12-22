@@ -23,7 +23,7 @@ function phoneLogin(enter, register = false, previousPhone = '') {
     <label>Senha<input name="password" type="password" autocomplete="${register ? 'new-password' : 'current-password'}" required
       ${register ? 'minlength="8" placeholder="Pelo menos 8 caracteres"' : ''}></label>
     ${register ? `<label>Confirmar senha<input name="confirmation" type="password" autocomplete="new-password" required></label>
-      <label>Endereço para entrega (opcional)<input name="address" autocomplete="street-address" maxlength="300"></label>` : ''}
+      <fieldset class="address"></fieldset>` : ''}
     <p role="alert"></p>
     <button class="primary">${register ? 'Criar conta' : 'Entrar'}</button>
     <button class="more" type="button">${register ? 'Já tenho conta' : 'Criar conta'}</button>
@@ -32,6 +32,7 @@ function phoneLogin(enter, register = false, previousPhone = '') {
   const error = form.querySelector('[role=alert]')
   const fields = form.elements
   fields.phone.value = previousPhone
+  const readAddress = register && addressFields(form,'',false)
   form.querySelector('.more').onclick = () => phoneLogin(enter,!register,fields.phone.value)
   form.onsubmit = async event => {
     event.preventDefault()
@@ -50,7 +51,8 @@ function phoneLogin(enter, register = false, previousPhone = '') {
       error.textContent = 'As senhas precisam ser iguais.'
       return
     }
-    const details = register ? {phone,name,address:fields.address.value.trim()} : {phone}
+    const details = register ? {phone,name,address:readAddress()} : {phone}
+    if (details.address === null) return
     const close = modal.querySelector('.bar button')
     close.disabled = true
     modal.oncancel = event => event.preventDefault()

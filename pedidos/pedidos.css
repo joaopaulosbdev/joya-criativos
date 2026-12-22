@@ -24,6 +24,12 @@
 .delivery label {display:block;margin-bottom:16px}
 .delivery input {display:block;width:100%;padding:12px;border:1px solid #dbcddd;border-radius:12px;margin-top:6px}
 .delivery input:focus {outline:2px solid var(--purple)}
+.address {border:0;border-top:1px solid var(--edge);padding:14px 0 0;margin:8px 0;min-width:0}
+.address legend {font-weight:600;padding:0 8px 0 0}
+.addressRow {display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px}
+.addressRow:has(input[name=number]) {grid-template-columns:92px minmax(0,1fr)}
+.address select {display:block;width:100%;height:46px;padding:0 8px;border:1px solid #dbcddd;border-radius:12px;color:inherit;background:white;font:inherit;font-size:16px;margin-top:6px}
+.address [role=status]:not(:empty) {font-size:14px;color:var(--purple);margin:-4px 0 14px}
 .delivery .lines {background:#f9f4fa;border-radius:12px;padding:14px}
 .delivery [role=alert] {color:#942842}
 dialog .accountTools {display:flex;justify-content:space-between;margin:12px 0}

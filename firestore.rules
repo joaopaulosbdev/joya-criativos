@@ -29,12 +29,25 @@ service cloud.firestore {
       return customer.phone is string && customer.phone.matches('[1-9][0-9]{9,10}')
         && request.auth.token.email == customer.phone + '@clientes.joya-criativos.invalid';
     }
+    function filled(value, limit) {
+      return value is string && value.size() <= limit && value.matches('.*\\S.*');
+    }
+    function validAddress(address) {
+      return address is map
+        && address.keys().hasOnly(['cep','street','number','district','city','state','extra'])
+        && address.cep is string && address.cep.matches('[0-9]{8}')
+        && filled(address.street,150) && filled(address.number,20)
+        && filled(address.district,100) && filled(address.city,100)
+        && address.state in ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG',
+          'PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO']
+        && address.get('extra','') is string && address.get('extra','').size() <= 150;
+    }
     function validCustomer(customer) {
       return customer is map && customer.keys().hasOnly(['name','phone','address'])
         && customer.name is string && customer.name.size() >= 2 && customer.name.size() <= 100
         && customer.name.matches('.*[^ ].*')
         && validPhone(customer)
-        && customer.address is string && customer.address.size() <= 300;
+        && ((customer.address is string && customer.address.size() <= 300) || validAddress(customer.address));
     }
     match /customers/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
@@ -45,7 +58,7 @@ service cloud.firestore {
         return order.keys().hasOnly(['uid','customer','summary','status','createdAt'])
           && order.uid == request.auth.uid && order.createdAt == request.time
           && order.status == 'Recebido' && validCustomer(order.customer)
-          && order.customer.address.matches('.*\\S.*')
+          && order.customer.address is map
           && order.customer == getAfter(/databases/$(database)/documents/customers/$(request.auth.uid)).data
           && order.summary is string && order.summary.size() > 0 && order.summary.size() <= 60000;
       }
