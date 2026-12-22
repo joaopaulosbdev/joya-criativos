@@ -22,7 +22,6 @@ function quantity(item,container) {
     control.children[0].disabled = item.qty <= 1
     if (cart.includes(item)) {
       updateCart()
-      updateLink()
     }
   }
   control.children[0].onclick = () => change(-1)
@@ -31,7 +30,7 @@ function quantity(item,container) {
   container.append(control)
 }
 function customize(product) {
-  const item = {name: product.name, qty:1}
+  const item = {id:product.id, name:product.name, qty:1}
   show(escapeText(product.name), `${photo(product)}<p>${escapeText(product.description)}</p>${prices(product)}
     <label>Personalização<textarea maxlength="300" placeholder="Nome, tema, cores ou outros detalhes"></textarea></label>
     <div class="bar"><strong>Quantidade</strong></div>
@@ -45,10 +44,17 @@ function customize(product) {
     openCart()
   }
 }
-function updateLink() {
-  const summary = cart.map(item => item.qty + 'x ' + item.name + (item.notes ? ' — ' + item.notes : ''))
-  const message = 'Olá, Joya! Gostaria de um orçamento para:\n' + summary.join('\n')
-  $('dialog a').href = 'https://wa.me/5582987589003?text=' + encodeURIComponent(message)
+function lookupItem(item, catalog = products) {
+  return catalog.find(p => item.id ? p.id === item.id : p.name === item.name)
+}
+function cartSummary(catalog = products) {
+  return cart.map(item => {
+    const product = lookupItem(item,catalog)
+    if (!product) throw Error('unavailable')
+    const cents = product.sale || product.price
+    const subtotal = cents ? (item.qty*cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}) : 'A combinar'
+    return item.qty + 'x ' + product.name + ' · ' + subtotal + (item.notes ? '\n' + item.notes : '')
+  }).join('\n\n')
 }
 function openCart() {
   if (!cart.length) {
@@ -60,16 +66,18 @@ function openCart() {
     }
     return
   }
-  show('Sua sacola',`<section></section><p>Confirme valores e prazos com a Joya pelo WhatsApp.</p>
-    <a class="primary" target="_blank" rel="noopener">Pedir orçamento pelo WhatsApp</a>
+  show('Sua sacola',`<section></section><p>Valores e prazos serão confirmados pela Joya.</p>
+    <button class="primary">Finalizar pedido</button>
     <button class="more">Continuar escolhendo</button>`)
   $('.more').onclick = () => modal.close()
+  $('dialog .primary').onclick = () => openAccount(true)
   cart.forEach((item,index) => {
     const row = document.createElement('div')
     row.className = 'line'
     row.innerHTML = '<strong></strong><p></p><div class="bar"><button aria-label="Remover item">Remover</button></div>'
-    const product = products.find(p => p.name === item.name)
-    row.querySelector('strong').textContent = item.name
+    const product = lookupItem(item)
+    row.querySelector('strong').textContent = product?.name || item.name + ' · Indisponível, remova da sacola'
+    if (!product) $('dialog .primary').disabled = true
     if (product?.price) row.querySelector('strong').insertAdjacentHTML('afterend',' · ' + prices(product))
     row.querySelector('p').textContent = item.notes
     row.querySelector('button').onclick = () => {

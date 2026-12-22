@@ -3,6 +3,16 @@ import {pathToFileURL} from 'node:url'
 
 test.use({channel:'msedge', viewport:{width:360,height:800}})
 
+test('Recusa PNG quando o navegador não consegue gerar WebP', async ({page}) => {
+  await page.goto(pathToFileURL('admin/index.html').href)
+  const result = await page.evaluate(async () => {
+    HTMLCanvasElement.prototype.toDataURL = () => 'data:image/png;base64,AAAA'
+    const file = await new Promise(resolve => document.createElement('canvas').toBlob(resolve))
+    return window.compress(file,false).then(() => 'aceitou',error => error.message)
+  })
+  expect(result).toBe('webp')
+})
+
 test('Cadastro, preço promocional, foto e pausa no celular', async ({page}) => {
   await page.goto(pathToFileURL('admin/index.html').href)
   await page.evaluate(() => {
@@ -22,5 +32,13 @@ test('Cadastro, preço promocional, foto e pausa no celular', async ({page}) => 
   await page.getByLabel('Exibir na loja').uncheck()
   await page.getByText('Salvar produto').click()
   await expect(page.locator('#list')).toContainText('Pausado')
+  await page.getByText('Topo & festa').click()
+  page.once('dialog', dialog => dialog.dismiss())
+  await page.getByText('Excluir produto').click()
+  await expect(page.locator('#sheet')).toBeVisible()
+  page.once('dialog', dialog => dialog.accept())
+  await page.getByText('Excluir produto').click()
+  await expect(page.locator('#list')).toContainText('Nenhum produto')
+  expect(await page.evaluate(() => window.saved.products)).toEqual([])
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(360)
 })

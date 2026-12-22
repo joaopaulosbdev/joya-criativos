@@ -21,9 +21,17 @@ async function compress(file, banner) {
     canvas.height = Math.max(1, Math.round(bitmap.height * scale))
     canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height)
     const url = canvas.toDataURL('image/webp',0.8)
-    if (url.length < (banner ? 320000 : 155000)) return url
+    if (!url.startsWith('data:image/webp;base64,UklGR')) {
+      bitmap.close()
+      throw Error('webp')
+    }
+    if (url.length < (banner ? 320000 : 155000)) {
+      bitmap.close()
+      return url
+    }
     scale *= 0.75
   }
+  bitmap.close()
   throw Error('photo')
 }
 
@@ -68,6 +76,7 @@ function startEditor(data, persist) {
     el('name').required = !options
     el('heading').textContent = options ? 'Categorias e banner' : product ? 'Editar produto' : 'Novo produto'
     el('save').textContent = options ? 'Salvar alterações' : 'Salvar produto'
+    el('deleteProduct').hidden = !product
     el('photoTitle').textContent = options ? 'Trocar banner' : 'Escolher foto'
     el('groups').value = data.categories.slice(1).join('\n')
     for (const id of ['category','featured']) {
@@ -110,15 +119,21 @@ function startEditor(data, persist) {
   sheet.oncancel = event => { if (fields.disabled) event.preventDefault() }
   form.onsubmit = async event => {
     event.preventDefault()
+    const deleting = event.submitter === el('deleteProduct')
+    if (deleting && (!current || !confirm('Excluir “' + current.name + '” e sua foto? Os pedidos anteriores serão preservados.'))) return
     fields.disabled = el('close').disabled = true
     el('error').textContent = ''
     const next = structuredClone(data)
     try {
-      const file = el('photo').files[0]
-      const url = file ? await compress(file,settings).catch(() => { throw Error('photo') }) : null
-      const image = url ? crypto.randomUUID() : remove ? null : previous || null
+      const file = !deleting && el('photo').files[0]
+      const url = file ? await compress(file,settings).catch(error => {
+        throw Error(error.message === 'webp' ? 'webp' : 'photo')
+      }) : null
+      const image = url ? crypto.randomUUID() : remove || deleting ? null : previous || null
       let visible = true
-      if (settings) {
+      if (deleting) {
+        next.products.splice(data.products.indexOf(current),1)
+      } else if (settings) {
         const groups = el('groups').value.split('\n').map(s => s.trim()).filter(Boolean)
         next.categories = ['Todos',...groups]
         if (!groups.length || new Set(next.categories).size !== groups.length + 1) throw Error('groups')
@@ -145,13 +160,14 @@ function startEditor(data, persist) {
       el('find').value = ''
       list()
       sheet.close()
-      el('status').textContent = 'Alterações salvas.'
+      el('status').textContent = deleting ? 'Produto excluído.' : 'Alterações salvas.'
     } catch (error) {
       const messages = {
         name:'Informe o nome.', price:'Use valores positivos como 29,90.',
         sale:'Informe um preço normal maior que o promocional.',
         groups:'Inclua categorias sem repetições.', used:'Mantenha as categorias usadas por produtos ou pelo banner.',
         photo:'Escolha outra foto em JPEG, PNG ou WebP.',
+        webp:'Este navegador não gerou WebP. Use outro navegador atualizado para enviar a foto.',
         conflict:'O catálogo mudou em outro aparelho. Recarregue a página antes de editar.'
       }
       el('error').textContent = messages[error.message] || 'Não foi possível salvar. Verifique a conexão e tente novamente.'

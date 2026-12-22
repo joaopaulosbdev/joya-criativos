@@ -19,5 +19,38 @@ service cloud.firestore {
       allow create, update: if editor() && request.resource.data.url.size() < 400000;
       allow delete: if editor();
     }
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true;
+    }
+    function validCustomer(customer) {
+      return customer is map && customer.keys().hasOnly(['name','phone','address'])
+        && customer.name is string && customer.name.size() >= 2 && customer.name.size() <= 100
+        && customer.name.matches('.*[^ ].*')
+        && customer.phone is string && customer.phone.matches('[1-9][0-9]{9,10}')
+        && customer.address is string && customer.address.size() >= 6 && customer.address.size() <= 300
+        && customer.address.matches('.*[^ ].*');
+    }
+    match /customers/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid && validCustomer(request.resource.data);
+    }
+    match /orders/{id} {
+      function validOrder(order) {
+        return order.keys().hasOnly(['uid','customer','summary','status','createdAt'])
+          && order.uid == request.auth.uid && order.createdAt == request.time
+          && order.status == 'Recebido' && validCustomer(order.customer)
+          && order.customer == getAfter(/databases/$(database)/documents/customers/$(request.auth.uid)).data
+          && order.summary is string && order.summary.size() > 0 && order.summary.size() <= 60000;
+      }
+      allow create: if signedIn() && validOrder(request.resource.data);
+      allow read: if editor() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if editor()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.status in ['Recebido','Aguardando pagamento','Pago','Confeccionando',
+          'Pronto','Saiu para entrega','Entregue','Cancelado'];
+    }
   }
 }

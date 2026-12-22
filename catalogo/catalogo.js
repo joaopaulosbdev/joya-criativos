@@ -12,6 +12,7 @@ const products = [
 ].map(([id, category, name, description]) => ({id, category, name, description}))
 
 const paths = {
+  user:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21v-2a8 6 0 0 1 16 0v2',
   bag:'M4 7h16l1 14H3z M8 9V6a4 4 0 0 1 8 0v3',
   heart:'M12 21 3.6 12C-2 5 6 0 12 6c6-6 14 0 8.4 6Z',
   search:'M17 17l5 5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',

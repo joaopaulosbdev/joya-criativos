@@ -19,6 +19,7 @@ async function access() {
   }
   document.querySelector('#logout').onclick = () => authSdk.signOut(auth)
   authSdk.onAuthStateChanged(auth, async user => {
+    closeOrders()
     document.querySelector('#logout').hidden = !user
     document.querySelector('#login').hidden = Boolean(user)
     document.querySelector('#editor').hidden = true
@@ -30,6 +31,7 @@ async function access() {
       const snapshot = await firestore.getDocFromServer(catalog)
       if (auth.currentUser !== user) return
       let {json, revision} = snapshot.data()
+      setupOrders({ref,db,firestore})
       status.textContent = ''
       startEditor(JSON.parse(json), async (data,change) => {
         const visible = {...data, products:data.products.filter(p => p.active)}

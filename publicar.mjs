@@ -4,7 +4,8 @@ import { dirname } from 'node:path'
 const files = [
   'index.html', 'logo.svg', 'capa.webp',
   'admin/index.html', 'admin/admin.css', 'admin/acesso.js', 'admin/admin.js',
-  'catalogo/nuvem.js',
+  'catalogo/nuvem.js', 'admin/pedidos.js',
+  'pedidos/pedidos.js', 'pedidos/conta.js', 'pedidos/pedidos.css',
   'catalogo/loja.css', 'catalogo/catalogo.js',
   'sacola/sacola.css', 'sacola/sacola.js'
 ]

@@ -1,0 +1,31 @@
+#deleteProduct {color:#ac2447;margin:16px auto 0;min-height:40px}
+#account {font-size:14px;gap:5px}
+@media(max-width:370px){header:has(#account){gap:10px}}
+@media(min-width:720px) and (max-width:940px){header:has(#account){gap:14px}header:has(#account) .search{width:32%}}
+.tabs {display:flex;background:#eee5f1;border-radius:16px;padding:4px;margin:0 0 22px}
+.tabs button {flex:1;border-radius:13px;min-height:44px}
+.tabs [aria-pressed=true] {background:white;box-shadow:0 1px 4px #401f3e1a;color:var(--purple)}
+#orders .tools {margin:16px 0;flex-wrap:wrap}
+#orders .tools>* {flex:1 1 220px}
+#orders select {min-width:0}
+#orderCount {color:#776579}
+.order {border-radius:16px;border:1px solid var(--edge);background:white;margin:12px 0;overflow-wrap:anywhere}
+.order summary {cursor:pointer;padding:16px;display:grid;gap:7px}
+.order summary:after {content:'Mostrar detalhes ⌄';font-size:13px;color:var(--purple)}
+.order[open] summary:after {content:'Ocultar detalhes ⌃'}
+.order time {font-size:13px;color:#746677}
+.order b {background:#f1e6f8;color:#803e84;padding:5px 10px;border-radius:30px;justify-self:start;font-size:13px}
+.order b[data-stage="Pago"],.order b[data-stage="Entregue"] {background:#dff6ed;color:#155745}
+.order b[data-stage="Cancelado"] {background:#f8e4ea;color:#982544}
+.order div {border-top:1px solid var(--edge);padding:0 16px 16px}
+.lines,.destination {white-space:pre-wrap;line-height:1.5}
+.destination {color:#6a556c}
+.order .primary {width:100%;padding:12px;font-size:14px}
+.delivery label {display:block;margin-bottom:16px}
+.delivery input {display:block;width:100%;padding:12px;border:1px solid #dbcddd;border-radius:12px;margin-top:6px}
+.delivery input:focus {outline:2px solid var(--purple)}
+.delivery .lines {background:#f9f4fa;border-radius:12px;padding:14px}
+.delivery [role=alert] {color:#942842}
+dialog .accountTools {display:flex;justify-content:space-between;margin:12px 0}
+dialog .accountTools button {min-height:40px;color:var(--purple)}
+dialog button:disabled,.order button:disabled {opacity:.5;cursor:default}

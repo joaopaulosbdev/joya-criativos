@@ -6,6 +6,9 @@
   <title>Painel | Joya Criativos</title>
   <link rel="stylesheet" href="../catalogo/loja.css">
   <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="../pedidos/pedidos.css">
+  <script defer src="../pedidos/pedidos.js"></script>
+  <script defer src="pedidos.js"></script>
   <script defer src="../catalogo/nuvem.js"></script>
   <script defer src="admin.js"></script>
   <script defer src="acesso.js"></script>
@@ -23,6 +26,19 @@
     <button class="primary" id="signin" disabled>Entrar com Google</button>
   </section>
   <p role="status" id="status">Conectando…</p>
+  <div class="tabs" hidden id="tabs">
+    <button aria-pressed="true" id="productsTab">Produtos</button>
+    <button aria-pressed="false" id="ordersTab">Pedidos</button>
+  </div>
+  <section hidden id="orders">
+    <h2>Pedidos</h2>
+    <div class="tools">
+      <input type="search" id="query" placeholder="Cliente, telefone ou pedido" aria-label="Buscar pedido">
+      <select aria-label="Filtrar por status" id="stage"></select>
+    </div>
+    <p id="orderCount" role="status"></p>
+    <div id="results"></div>
+  </section>
   <section hidden id="editor">
     <div class="bar"><h2>Produtos</h2><button class="primary" id="new">Novo produto</button></div>
     <div class="tools">
@@ -55,6 +71,7 @@
       <button type="button" id="remove">Remover foto</button>
       <p role="alert" id="error"></p>
       <button class="primary" id="save">Salvar produto</button>
+      <button hidden id="deleteProduct" formnovalidate>Excluir produto</button>
     </fieldset>
   </form>
 </dialog>
