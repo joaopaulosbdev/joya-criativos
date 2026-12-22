@@ -3,14 +3,21 @@ import {pathToFileURL} from 'node:url'
 
 test.use({channel:'msedge', viewport:{width:360,height:800}})
 
-test('Entrada pelo telefone com DDI brasileiro', async ({page}) => {
+test('Cadastro com DDI brasileiro e confirmação de senha', async ({page}) => {
   await page.goto(pathToFileURL('index.html').href)
   await page.evaluate(() => {
-    phoneLogin(async phone => { window.savedPhone = phone })
+    phoneLogin(async details => { window.savedProfile = details })
   })
+  await page.getByText('Criar conta').click()
   await page.getByLabel('Telefone com DDD').fill('+55 (82) 99999-9999')
-  await page.getByRole('button',{name:'Entrar',exact:true}).click()
-  expect(await page.evaluate(() => window.savedPhone)).toBe('82999999999')
+  await page.getByLabel('Nome completo').fill('Ana Silva')
+  await page.getByLabel('Senha',{exact:true}).fill('teste1234')
+  await page.getByLabel('Confirmar senha').fill('teste123')
+  await page.getByRole('button',{name:'Criar conta',exact:true}).click()
+  await expect(page.getByRole('alert')).toContainText('senhas')
+  await page.getByLabel('Confirmar senha').fill('teste1234')
+  await page.getByRole('button',{name:'Criar conta',exact:true}).click()
+  expect(await page.evaluate(() => window.savedProfile)).toEqual({name:'Ana Silva',phone:'82999999999',address:''})
 })
 
 test('Dados obrigatórios, revisão e acompanhamento', async ({page}) => {
@@ -20,16 +27,15 @@ test('Dados obrigatórios, revisão e acompanhamento', async ({page}) => {
   await page.getByLabel('Aumentar quantidade').click()
   await page.getByText('Adicionar à sacola').click()
   await page.evaluate(() => {
-    deliveryForm({}, true, async (customer, summary) => {
+    deliveryForm({phone:'82999999999'}, true, async (customer, summary) => {
       window.order = {customer,summary,status:'Recebido',id:'abc12345'}
       receipt(window.order)
     })
   })
   await page.getByText('Confirmar pedido').click()
-  await expect(page.locator('input:invalid')).toHaveCount(3)
+  await expect(page.locator('input:invalid')).toHaveCount(1)
   await page.getByLabel('Nome completo').fill('Ana Silva')
-  await page.getByLabel('Telefone').fill('(82) 99999-9999')
-  await page.getByLabel('Endereço').fill('Rua Um, 12, Centro, Maceió')
+  await expect(page.getByLabel('Telefone')).not.toBeEditable()
   await page.getByText('Confirmar pedido').click()
   const link = await page.getByRole('link',{name:/WhatsApp/}).getAttribute('href')
   const text = new URL(link!).searchParams.get('text')

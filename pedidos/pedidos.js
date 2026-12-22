@@ -17,7 +17,7 @@ function orderCard(order, change) {
   badge.textContent = order.status
   badge.dataset.stage = order.status
   card.querySelector('.lines').textContent = order.summary
-  card.querySelector('.destination').textContent = [name,phone,address].join('\n')
+  card.querySelector('.destination').textContent = [name,phone,address || 'Endereço a combinar'].join('\n')
   const body = card.querySelector('div')
   if (change) {
     const label = document.createElement('label')
