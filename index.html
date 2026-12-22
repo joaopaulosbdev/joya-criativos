@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Joya Criativos | Papelaria criativa</title>
+  <link rel="stylesheet" href="catalogo/loja.css">
+  <link rel="stylesheet" href="sacola/sacola.css">
+  <script defer src="catalogo/catalogo.js"></script>
+  <script defer src="sacola/sacola.js"></script>
+</head>
+<body>
+  <header>
+    <a href="./index.html" class="logo"><img src="logo.svg" alt="Joya Criativos"></a>
+    <label class="search"><i data-icon="search"></i><input type="search" placeholder="O que você procura?" aria-label="Buscar produtos"></label>
+    <button id="favorites" aria-label="Favoritos" aria-pressed="false"><i data-icon="heart"></i><span>Favoritos</span></button>
+    <button id="bag" aria-label="Sacola"><i data-icon="bag"></i><span>Sacola</span><b id="count">0</b></button>
+  </header>
+  <main>
+    <section class="hero">
+      <small><i data-icon="stars"></i> Papelaria criativa</small>
+      <h1>Sua festa,<br><em>do seu jeito.</em></h1>
+      <button class="primary" id="kits">Ver kits de festa <i data-icon="arrow"></i></button>
+    </section>
+    <nav aria-label="Categorias"></nav>
+    <section id="products">
+      <div class="bar">
+        <h2>Todos os produtos</h2>
+        <div class="switch">
+          <button aria-label="Grade" aria-pressed="true"><i data-icon="grid"></i></button>
+          <button aria-label="Lista" aria-pressed="false"><i data-icon="list"></i></button>
+        </div>
+      </div>
+      <div id="items"></div>
+    </section>
+    <footer><a href="https://www.instagram.com/joyacriativos/">@joyacriativos</a></footer>
+  </main>
+  <dialog aria-labelledby="title"></dialog>
+</body>
+</html>

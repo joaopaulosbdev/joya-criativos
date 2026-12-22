@@ -1,0 +1,7 @@
+{
+  "hosting": {
+    "site": "joya-criativos",
+    "public": "dist",
+    "predeploy": "node publicar.mjs"
+  }
+}

@@ -1,0 +1,14 @@
+Coloque suas fotos quadradas nesta pasta com estes nomes e recarregue a página.
+Cada foto aparece na vitrine e na personalização do produto.
+
+safari.jpg
+borboletas.jpg
+floral.jpg
+cafe.jpg
+adesivos.jpg
+livro.jpg
+dino.jpg
+espaco.jpg
+gato.jpg
+
+Para mudar produtos, descrições ou nomes de arquivos, edite a lista no início de catalogo/catalogo.js.

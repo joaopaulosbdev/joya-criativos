@@ -1,0 +1,23 @@
+dialog {
+  margin:auto auto 0; border:0; border-radius:24px 24px 0 0;
+  width:min(460px,100%); padding:24px; color:inherit; max-height:90dvh;
+}
+dialog::backdrop {background:#28142b66}
+body:has(dialog[open]) {overflow:hidden}
+dialog .photo {height:150px;border-radius:16px}
+dialog .photo img {object-fit:contain}
+dialog .bar {margin:0 0 18px}
+dialog h2 {font-size:21px}
+dialog p {color:#726475;line-height:1.5;overflow-wrap:anywhere}
+dialog label {font-weight:600}
+textarea {
+  display:block; width:100%; font:inherit; font-weight:400; font-size:16px; margin:10px 0 20px;
+  padding:14px; border:1px solid #dacddb; border-radius:12px; min-height:94px; resize:vertical
+}
+dialog .primary,.more {width:100%;min-height:48px}
+.quantity {display:flex;align-items:center;gap:14px}
+.quantity button {width:40px;height:40px;background:#f5edf7;border-radius:50%}
+button:disabled {opacity:.45}
+.line {padding-top:14px;border-bottom:1px solid #eee}
+.line button,.more {color:var(--purple)}
+@media(min-width:600px){dialog{margin:auto;border-radius:24px}}

@@ -1,0 +1,11 @@
+{
+  "name": "joya-criativos",
+  "private": true,
+  "scripts": {
+    "check": "node --check catalogo/catalogo.js && node --check sacola/sacola.js",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}
