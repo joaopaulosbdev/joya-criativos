@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { dirname } from 'node:path'
 
 const files = [
-  'index.html', 'logo.svg', 'capa.webp',
+  'index.html', 'logo.svg', 'capa.webp', 'atualizacao/versao.js',
   'admin/index.html', 'admin/admin.css', 'admin/acesso.js', 'admin/admin.js',
   'catalogo/nuvem.js', 'admin/pedidos.js',
   'pedidos/pedidos.js', 'pedidos/endereco.js', 'pedidos/login.js', 'pedidos/conta.js', 'pedidos/pedidos.css',
@@ -21,10 +21,21 @@ for (const file of files) {
   copyFileSync(file, target)
 }
 
-// Cada revisão do painel aponta para as versões correspondentes dos scripts e estilos.
-const panel = 'dist/admin/index.html'
-const html = readFileSync(panel,'utf8').replace(/(src|href)="([^"]+\.(?:js|css))"/g, (_,attr,file) => {
-  const hash = createHash('sha256').update(readFileSync('dist/admin/' + file)).digest('hex').slice(0,12)
-  return `${attr}="${file}?v=${hash}"`
-})
-writeFileSync(panel,html)
+// A mesma publicação tem o mesmo identificador na vitrine e no painel.
+const hash = createHash('sha256')
+for (const file of [...files,'publicar.mjs'].sort()) {
+  hash.update(file).update(readFileSync(file))
+}
+const version = hash.digest('hex').slice(0,12)
+writeFileSync('dist/versao.json',JSON.stringify({version}))
+
+for (const file of files.filter(name => name.endsWith('.html') || name.endsWith('.css'))) {
+  const target = 'dist/' + file
+  const content = readFileSync(target,'utf8')
+  if (file.endsWith('.html')) {
+    const html = content.replace('</head>', '  <script defer src="/atualizacao/versao.js"></script>\n</head>')
+    writeFileSync(target,html.replace(/(src|href)="([^"]+\.(?:js|css|svg|webp))"/g, `$1="$2?v=${version}"`))
+  } else {
+    writeFileSync(target,content.replace(/url\(([^)]+\.(?:webp|svg))\)/g, `url($1?v=${version})`))
+  }
+}
