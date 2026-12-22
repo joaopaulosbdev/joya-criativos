@@ -4,6 +4,18 @@ function orderNumber(order) {
   return '#' + order.id.slice(-8).toUpperCase()
 }
 
+function formatPrice(cents) {
+  return (cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
+}
+
+function orderText(order) {
+  if (!order.method) return order.summary
+  const mode = order.method === 'pickup' ? 'Retirada no local' : 'Entrega'
+  const fee = order.fee ? ': ' + formatPrice(order.fee) : ' grátis'
+  const total = order.subtotal == null ? 'A combinar' : formatPrice(order.subtotal + order.fee)
+  return order.summary + '\n\n' + mode + fee + '\nTotal: ' + total
+}
+
 function deliveryAddress(address) {
   if (!address) return 'Endereço a combinar'
   if (typeof address === 'string') return address
@@ -24,8 +36,9 @@ function orderCard(order, change) {
   const badge = card.querySelector('b')
   badge.textContent = order.status
   badge.dataset.stage = order.status
-  card.querySelector('.lines').textContent = order.summary
-  card.querySelector('.destination').textContent = [name,phone,deliveryAddress(address)].join('\n')
+  card.querySelector('.lines').textContent = orderText(order)
+  const destination = order.method === 'pickup' ? [name,phone] : [name,phone,deliveryAddress(address)]
+  card.querySelector('.destination').textContent = destination.join('\n')
   const body = card.querySelector('div')
   if (change) {
     const label = document.createElement('label')
@@ -57,11 +70,11 @@ function orderCard(order, change) {
 
 function contact(order) {
   const link = document.createElement('a')
-  const message = 'Olá, Joya! Quero falar sobre o pedido ' + orderNumber(order) + '\n' + order.summary
+  const message = 'Olá, Joya! Quero pagar o pedido ' + orderNumber(order) + '\n' + orderText(order)
   link.href = 'https://wa.me/5582987589003?text=' + encodeURIComponent(message)
   link.target = '_blank'
   link.rel = 'noopener'
-  link.textContent = 'Falar com a Joya pelo WhatsApp'
+  link.textContent = 'Pagar pelo WhatsApp'
   link.className = 'primary'
   return link
 }

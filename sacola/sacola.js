@@ -32,29 +32,35 @@ function quantity(item,container) {
 function customize(product) {
   const item = {id:product.id, name:product.name, qty:1}
   show(escapeText(product.name), `${photo(product)}<p>${escapeText(product.description)}</p>${prices(product)}
-    <label>Personalização<textarea maxlength="300" placeholder="Nome, tema, cores ou outros detalhes"></textarea></label>
+    ${product.customizable === false ? '' : '<label>Personalização<textarea maxlength="300" placeholder="Nome, tema, cores ou outros detalhes"></textarea></label>'}
     <div class="bar"><strong>Quantidade</strong></div>
     <button class="primary">Adicionar à sacola ${icon('bag')}</button>`)
   loadPhoto(modal,product)
   quantity(item,modal.querySelector('.bar:last-of-type'))
   modal.querySelector('.primary').onclick = () => {
-    item.notes = $('textarea').value.trim()
+    item.notes = modal.querySelector('textarea')?.value.trim() || ''
     cart.push(item)
     updateCart()
     openCart()
   }
 }
 function lookupItem(item, catalog = products) {
-  return catalog.find(p => item.id ? p.id === item.id : p.name === item.name)
+  const product = catalog.find(p => item.id ? p.id === item.id : p.name === item.name)
+  if (product?.customizable === false && item.notes) return undefined
+  return product
 }
 function cartSummary(catalog = products) {
-  return cart.map(item => {
+  let subtotal = 0
+  const summary = cart.map(item => {
     const product = lookupItem(item,catalog)
     if (!product) throw Error('unavailable')
     const cents = product.sale || product.price
-    const subtotal = cents ? (item.qty*cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}) : 'A combinar'
-    return item.qty + 'x ' + product.name + ' · ' + subtotal + (item.notes ? '\n' + item.notes : '')
+    if (!cents) subtotal = null
+    else if (subtotal !== null) subtotal += item.qty * cents
+    const amount = cents ? formatPrice(item.qty*cents) : 'A combinar'
+    return item.qty + 'x ' + product.name + ' · ' + amount + (item.notes ? '\n' + item.notes : '')
   }).join('\n\n')
+  return {summary,subtotal}
 }
 function openCart() {
   if (!cart.length) {
@@ -66,7 +72,7 @@ function openCart() {
     }
     return
   }
-  show('Sua sacola',`<section></section><p>Valores e prazos serão confirmados pela Joya.</p>
+  show('Sua sacola',`<section></section><p>Entrega por R$ 5,00. Grátis em Cidade Universitária ou na retirada no local.</p>
     <button class="primary">Finalizar pedido</button>
     <button class="more">Continuar escolhendo</button>`)
   $('.more').onclick = () => modal.close()

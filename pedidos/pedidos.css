@@ -24,6 +24,11 @@
 .delivery label {display:block;margin-bottom:16px}
 .delivery input {display:block;width:100%;padding:12px;border:1px solid #dbcddd;border-radius:12px;margin-top:6px}
 .delivery input:focus {outline:2px solid var(--purple)}
+.method {display:flex;gap:8px;padding:0;border:0;margin:0 0 18px;min-width:0}
+.method legend {font-weight:600;margin-bottom:10px}
+.method label {display:flex;align-items:center;gap:6px;border:1px solid var(--edge);border-radius:12px;min-height:48px;padding:8px;flex:1;font-size:14px;margin:0;cursor:pointer}
+.method label:has(:checked) {background:#f5edf7;border-color:var(--purple);color:var(--purple)}
+.method input {width:17px;height:17px;margin:0;padding:0;accent-color:var(--purple);flex:none}
 .address {border:0;border-top:1px solid var(--edge);padding:14px 0 0;margin:8px 0;min-width:0}
 .address legend {font-weight:600;padding:0 8px 0 0}
 .addressRow {display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px}

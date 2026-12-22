@@ -47,21 +47,26 @@ async function openAccount(checkout) {
     function edit() {
       stopHistory()
       const order = firestore.doc(firestore.collection(db,'orders'))
-      deliveryForm(customer,checkout,async (details,summary) => {
+      deliveryForm(customer,checkout,async (details,summary,shipping) => {
         if (user !== auth.currentUser) throw Error('session')
         if (checkout) {
           await firestore.runTransaction(db,async tx => {
             const latest = await tx.get(ref('shop/catalog'))
             const catalog = JSON.parse(latest.data().json).products
-            if (cartSummary(catalog) !== summary) throw Error('unavailable')
-            tx.set(profile,details)
+            if (cartSummary(catalog).summary !== summary) throw Error('unavailable')
+            if (shipping.method === 'pickup') {
+              const saved = await tx.get(profile)
+              tx.set(profile,{...details,address:saved.data()?.address || ''})
+            } else {
+              tx.set(profile,details)
+            }
             tx.set(order,{
-              uid:user.uid,customer:details,summary,status:stages[0],createdAt:firestore.serverTimestamp()
+              uid:user.uid,customer:details,summary,...shipping,status:stages[0],createdAt:firestore.serverTimestamp()
             })
           })
           cart.length = 0
           updateCart()
-          if (user === auth.currentUser) receipt({id:order.id,summary})
+          if (user === auth.currentUser) receipt({id:order.id,summary,...shipping})
         } else {
           await firestore.setDoc(profile,details)
           if (user === auth.currentUser) openAccount(false)
@@ -95,18 +100,23 @@ async function openAccount(checkout) {
 }
 
 function deliveryForm(customer,checkout,save) {
-  let summary
+  let items
   if (checkout) {
     try {
-      summary = cartSummary()
+      items = cartSummary()
     } catch {
       openCart()
       return
     }
   }
-  show(checkout ? 'Confirmar entrega' : 'Meu cadastro',`<form class="delivery">
+  show(checkout ? 'Finalizar pedido' : 'Meu cadastro',`<form class="delivery">
     <label>Nome completo<input name="name" autocomplete="name" required maxlength="100"></label>
     <label>Telefone com DDD<input name="phone" type="tel" readonly></label>
+    ${checkout ? `<fieldset class="method">
+      <legend>Como quer receber?</legend>
+      <label><input type="radio" name="method" value="delivery" checked>Entrega</label>
+      <label><input type="radio" name="method" value="pickup">Retirar no local</label>
+    </fieldset>` : ''}
     <fieldset class="address"></fieldset>
     <p class="lines"></p><p role="alert"></p>
     <button class="primary">${checkout ? 'Confirmar pedido' : 'Salvar cadastro'}</button>
@@ -115,12 +125,27 @@ function deliveryForm(customer,checkout,save) {
   const fields = form.elements
   for (const key of ['name','phone']) fields.namedItem(key).value = customer[key] || ''
   const readAddress = addressFields(form,customer.address,checkout)
-  form.querySelector('.lines').textContent = checkout ? summary + '\n\nValores e entrega sujeitos à confirmação da Joya.' :
-    'A Joya usa esses dados para atender e entregar suas encomendas.'
+  const lines = form.querySelector('.lines')
+  const area = form.querySelector('.address')
+  function shipping() {
+    const method = fields.method.value
+    const free = /^cidade\s+universit[áa]ria$/i.test(fields.district.value.trim())
+    return {method,fee:method === 'pickup' || free ? 0 : 500,subtotal:items.subtotal}
+  }
+  function review() {
+    const choice = shipping()
+    area.disabled = area.hidden = choice.method === 'pickup'
+    lines.textContent = orderText({...items,...choice})
+  }
+  if (checkout) {
+    form.oninput = review
+    review()
+  } else lines.textContent = 'A Joya usa esses dados para atender e entregar suas encomendas.'
   form.onsubmit = async event => {
     event.preventDefault()
     const alert = form.querySelector('[role=alert]')
-    const address = readAddress()
+    const choice = checkout ? shipping() : null
+    const address = choice?.method === 'pickup' ? '' : readAddress()
     if (address === null) return
     const details = {name:fields.namedItem('name').value.trim(),phone:normalizePhone(fields.phone.value),address}
     if (details.name.length < 2 || !/^[1-9]\d{9,10}$/.test(details.phone)) {
@@ -133,7 +158,7 @@ function deliveryForm(customer,checkout,save) {
     modal.oncancel = e => e.preventDefault()
     alert.textContent = 'Salvando…'
     try {
-      await save(details,summary)
+      await save(details,items?.summary,choice)
     } catch (error) {
       alert.textContent = error.message === 'unavailable' ? 'O catálogo mudou. Abra a sacola e revise os itens.' :
         'Não foi possível salvar. Confira a conexão e tente novamente.'
@@ -141,6 +166,7 @@ function deliveryForm(customer,checkout,save) {
       modal.oncancel = null
       close.disabled = false
       for (const field of fields) field.disabled = false
+      if (checkout) area.disabled = area.hidden
     }
   }
 }

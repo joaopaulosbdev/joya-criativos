@@ -54,12 +54,19 @@ service cloud.firestore {
       allow create, update: if signedIn() && request.auth.uid == uid && validCustomer(request.resource.data);
     }
     match /orders/{id} {
+      function validShipping(order) {
+        let profile = getAfter(/databases/$(database)/documents/customers/$(request.auth.uid)).data;
+        return order.fee is int && (order.subtotal == null || (order.subtotal is int && order.subtotal >= 0))
+          && ((order.method == 'pickup' && order.fee == 0 && order.customer.address == ''
+              && profile.name == order.customer.name && profile.phone == order.customer.phone)
+            || (order.method == 'delivery' && order.customer == profile && order.customer.address is map
+              && order.fee == (order.customer.address.district.matches('(?i)cidade\\s+universit[áa]ria') ? 0 : 500)));
+      }
       function validOrder(order) {
-        return order.keys().hasOnly(['uid','customer','summary','status','createdAt'])
+        return order.keys().hasOnly(['uid','customer','summary','status','createdAt','method','fee','subtotal'])
           && order.uid == request.auth.uid && order.createdAt == request.time
           && order.status == 'Recebido' && validCustomer(order.customer)
-          && order.customer.address is map
-          && order.customer == getAfter(/databases/$(database)/documents/customers/$(request.auth.uid)).data
+          && validShipping(order)
           && order.summary is string && order.summary.size() > 0 && order.summary.size() <= 60000;
       }
       allow create: if signedIn() && validOrder(request.resource.data);

@@ -2,6 +2,19 @@ import { test, expect } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 
 test.use({ channel: 'msedge' })
+test('Produto sem personalização permite escolher a quantidade', async ({page}) => {
+  await page.goto(pathToFileURL('index.html').href)
+  await page.evaluate(() => {
+    products[0].customizable = false
+    render()
+  })
+  const product = page.locator('article').first()
+  await expect(product).not.toContainText('Personalizar')
+  await product.locator('.open').click()
+  await expect(page.locator('dialog textarea')).toHaveCount(0)
+  await page.getByText('Adicionar à sacola').click()
+  await expect(page.getByText('Finalizar pedido')).toBeVisible()
+})
 for (const width of [360, 1366]) {
   test('Encomenda em ' + width, async ({page}) => {
     await page.setViewportSize({width, height: 800})

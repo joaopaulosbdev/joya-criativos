@@ -50,7 +50,7 @@ test('Dados obrigatórios, revisão e acompanhamento', async ({page}) => {
   expect(await page.evaluate(() => window.order.customer.address)).toEqual({
     cep:'01001000',street:'Praça da Sé',number:'123',district:'Sé',city:'São Paulo',state:'SP',extra:''
   })
-  const link = await page.getByRole('link',{name:/WhatsApp/}).getAttribute('href')
+  const link = await page.getByRole('link',{name:'Pagar pelo WhatsApp'}).getAttribute('href')
   const text = new URL(link!).searchParams.get('text')
   expect(text).toContain('2x Topo de bolo Safari')
   expect(text).toContain('Ana & Bia')
@@ -61,6 +61,35 @@ test('Dados obrigatórios, revisão e acompanhamento', async ({page}) => {
   await expect(page.locator('dialog')).toContainText('Confeccionando')
   await expect(page.locator('dialog')).toContainText('Praça da Sé, 123')
   expect(await page.locator('dialog select').count()).toBe(0)
+})
+
+test('Frete fixo por pedido, isenção por bairro e retirada sem endereço', async ({page}) => {
+  await page.goto(pathToFileURL('index.html').href)
+  await page.evaluate(() => {
+    products[0].price = 2000
+    products[0].sale = 1500
+    cart.push({id:products[0].id,qty:2})
+    deliveryForm({name:'Ana',phone:'82999999999'},true,async (customer,summary,shipping) => {
+      window.order = {customer,summary,...shipping,id:'abc12345'}
+      receipt(window.order)
+    })
+  })
+  const lines = page.locator('dialog .lines')
+  await page.getByLabel('Bairro').fill('Centro')
+  await expect(lines).toContainText('Total: R$ 35,00')
+  for (const district of ['Cidade Universitária','  cidade   UNIVERSITARIA ']) {
+    await page.getByLabel('Bairro').fill(district)
+    await expect(lines).toContainText('Entrega grátis')
+    await expect(lines).toContainText('Total: R$ 30,00')
+  }
+  await page.getByLabel('Bairro').fill('Jardim Cidade Universitária')
+  await expect(lines).toContainText('Total: R$ 35,00')
+  await page.getByLabel('Retirar no local').check()
+  await expect(page.getByLabel('Rua',{exact:true})).toBeHidden()
+  await page.getByText('Confirmar pedido').click()
+  const link = await page.getByRole('link',{name:'Pagar pelo WhatsApp'}).getAttribute('href')
+  expect(new URL(link!).searchParams.get('text')).toContain('Retirada no local grátis')
+  expect(await page.evaluate(() => window.order.fee)).toBe(0)
 })
 
 test('CEP indisponível permite preencher à mão e preservar o complemento', async ({page}) => {

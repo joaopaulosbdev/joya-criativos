@@ -87,6 +87,7 @@ function startEditor(data, persist) {
     el('description').value = product?.description || ''
     el('category').value = product?.category || 1
     el('active').checked = product?.active ?? true
+    el('customizable').checked = product ? product.customizable !== false : false
     for (const key of ['price','sale']) {
       el(key).value = product?.[key] ? (product[key]/100).toFixed(2).replace('.',',') : ''
     }
@@ -150,7 +151,7 @@ function startEditor(data, persist) {
         if (!name) throw Error('name')
         visible = el('active').checked
         const product = {id:current?.id || crypto.randomUUID(),name,description:el('description').value.trim(),
-          category:Number(el('category').value),price,sale,image,active:visible}
+          category:Number(el('category').value),price,sale,image,active:visible,customizable:el('customizable').checked}
         if (current) next.products[data.products.indexOf(current)] = product
         else next.products.unshift(product)
       }

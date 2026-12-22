@@ -89,7 +89,7 @@ function render() {
     card.innerHTML = `<button class="open">${photo(product)}
       <span class="info"><strong>${escapeText(product.name)}</strong><span>${escapeText(product.description)}</span>
       ${prices(product)}
-      <b>Personalizar ${icon('plus')}</b></span></button>
+      <b>${product.customizable === false ? 'Adicionar' : 'Personalizar'} ${icon('plus')}</b></span></button>
       <button class="like" aria-label="Favoritar ${escapeText(product.name)}" aria-pressed="${favorites.has(product.id)}">${icon('heart')}</button>`
     loadPhoto(card,product)
     card.querySelector('.open').onclick = () => customize(product)

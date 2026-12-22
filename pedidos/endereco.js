@@ -65,6 +65,7 @@ function addressFields(form, saved, checkout) {
         const field = form.elements[name]
         if (!field.value && data[key]) field.value = data[key]
       }
+      form.elements.district.dispatchEvent(new Event('input',{bubbles:true}))
       status.textContent = 'Confira o endereço e complete os campos que faltam.'
     } catch {
       if (request === controller) status.textContent = 'Confira o CEP e preencha o endereço manualmente.'
