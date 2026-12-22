@@ -3,6 +3,16 @@ import {pathToFileURL} from 'node:url'
 
 test.use({channel:'msedge', viewport:{width:360,height:800}})
 
+test('Entrada pelo telefone com DDI brasileiro', async ({page}) => {
+  await page.goto(pathToFileURL('index.html').href)
+  await page.evaluate(() => {
+    phoneLogin(async phone => { window.savedPhone = phone })
+  })
+  await page.getByLabel('Telefone com DDD').fill('+55 (82) 99999-9999')
+  await page.getByRole('button',{name:'Entrar',exact:true}).click()
+  expect(await page.evaluate(() => window.savedPhone)).toBe('82999999999')
+})
+
 test('Dados obrigatórios, revisão e acompanhamento', async ({page}) => {
   await page.goto(pathToFileURL('index.html').href)
   await page.getByText('Topo de bolo Safari').click()

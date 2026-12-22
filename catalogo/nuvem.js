@@ -5,7 +5,8 @@ async function connect() {
     import(sdk + 'firebase-firestore.js'),
     fetch('/__/firebase/init.json').then(response => response.json())
   ])
-  const instance = app.initializeApp({...config, appId:'1:796884313295:web:27c3574ecdbb354bb6c3ba'})
+  const options = {...config, appId:'1:796884313295:web:27c3574ecdbb354bb6c3ba'}
+  const instance = document.querySelector('#account') ? app.initializeApp(options,'loja') : app.initializeApp(options)
   const db = firestore.getFirestore(instance)
   return {instance, db, firestore, ref: path => firestore.doc(db, path)}
 }

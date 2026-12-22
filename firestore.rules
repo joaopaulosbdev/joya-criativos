@@ -21,19 +21,25 @@ service cloud.firestore {
     }
     function signedIn() {
       return request.auth != null
-        && request.auth.token.firebase.sign_in_provider == 'google.com'
-        && request.auth.token.email_verified == true;
+        && (request.auth.token.firebase.sign_in_provider == 'anonymous'
+          || (request.auth.token.firebase.sign_in_provider == 'google.com'
+            && request.auth.token.email_verified == true));
+    }
+    function validPhone(customer) {
+      return customer.phone is string && customer.phone.matches('[1-9][0-9]{9,10}');
     }
     function validCustomer(customer) {
       return customer is map && customer.keys().hasOnly(['name','phone','address'])
         && customer.name is string && customer.name.size() >= 2 && customer.name.size() <= 100
         && customer.name.matches('.*[^ ].*')
-        && customer.phone is string && customer.phone.matches('[1-9][0-9]{9,10}')
+        && validPhone(customer)
         && customer.address is string && customer.address.size() >= 6 && customer.address.size() <= 300
         && customer.address.matches('.*[^ ].*');
     }
     match /customers/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['phone']) && validPhone(request.resource.data);
       allow create, update: if signedIn() && request.auth.uid == uid && validCustomer(request.resource.data);
     }
     match /orders/{id} {

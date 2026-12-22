@@ -17,36 +17,68 @@ function stopHistory() {
 modal.addEventListener('close',stopHistory)
 $('#account').onclick = () => openAccount(false)
 
+function normalizePhone(text) {
+  return text.replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'')
+}
+
+function phoneLogin(enter) {
+  show('Entrar na Joya',`<form class="delivery">
+    <label>Telefone com DDD<input name="phone" type="tel" autocomplete="tel-national" required maxlength="20" placeholder="(82) 99999-9999"></label>
+    <p>Seus pedidos ficam disponíveis neste navegador enquanto você estiver conectado.</p>
+    <p role="alert"></p><button class="primary">Entrar</button>
+  </form>`)
+  const form = modal.querySelector('form')
+  const submit = form.querySelector('button')
+  const error = form.querySelector('[role=alert]')
+  form.onsubmit = async event => {
+    event.preventDefault()
+    const phone = normalizePhone(form.elements.phone.value)
+    if (!/^[1-9]\d{9,10}$/.test(phone)) {
+      error.textContent = 'Informe o telefone com DDD, com 10 ou 11 dígitos.'
+      return
+    }
+    submit.disabled = true
+    error.textContent = 'Entrando…'
+    try {
+      await enter(phone)
+    } catch {
+      error.textContent = 'Não foi possível entrar. Confira a conexão e tente novamente.'
+      submit.disabled = false
+    }
+  }
+}
+
 async function openAccount(checkout) {
   stopHistory()
   show(checkout ? 'Finalizar pedido' : 'Minha conta','<p>Carregando…</p>')
   const holder = modal.querySelector('p')
   const firebase = await session
   if (!modal.open || !holder.isConnected) return
-  if (!firebase?.auth.currentUser) {
-    show('Minha conta',`<p>Entre para cadastrar sua entrega e acompanhar os pedidos da Joya.</p>
-      <button class="primary">Entrar com Google</button><p role="alert"></p>`)
-    const login = modal.querySelector('.primary')
-    login.onclick = async () => {
-      login.disabled = true
-      try {
-        if (!firebase) throw Error()
-        await firebase.api.signInWithPopup(firebase.auth,new firebase.api.GoogleAuthProvider())
-        if (login.isConnected && modal.open) openAccount(checkout)
-      } catch {
-        login.nextElementSibling.textContent = 'Não foi possível entrar. Confira a conexão e permita a janela do Google.'
-        login.disabled = false
-      }
-    }
-    return
+  function login() {
+    phoneLogin(async phone => {
+      const form = modal.querySelector('form')
+      const {auth,api,ref,firestore,db} = firebase
+      const user = auth.currentUser || (await api.signInAnonymously(auth)).user
+      const profile = ref('customers/'+user.uid)
+      await firestore.runTransaction(db,async tx => {
+        const snapshot = await tx.get(profile)
+        if (!snapshot.exists()) tx.set(profile,{phone})
+      })
+      if (modal.open && form.isConnected) openAccount(checkout)
+    })
   }
+  if (!firebase?.auth.currentUser) return login()
   const {auth,api,ref,firestore,db} = firebase
   const user = auth.currentUser
   const profile = ref('customers/'+user.uid)
   try {
     const snapshot = await firestore.getDocFromServer(profile)
     if (!holder.isConnected || !modal.open || user !== auth.currentUser) return
-    const customer = snapshot.data() || {name:user.displayName || ''}
+    if (!snapshot.exists()) return login()
+    const customer = snapshot.data()
+    function logout() {
+      if (confirm('Ao sair, você perderá o acesso aos pedidos deste navegador. Deseja sair?')) api.signOut(auth)
+    }
     function edit() {
       stopHistory()
       const order = firestore.doc(firestore.collection(db,'orders'))
@@ -73,15 +105,15 @@ async function openAccount(checkout) {
       const signout = document.createElement('button')
       signout.className = 'more'
       signout.textContent = 'Sair da conta'
-      signout.onclick = () => api.signOut(auth)
+      signout.onclick = logout
       modal.querySelector('form').append(signout)
       signout.type = 'button'
     }
-    if (checkout || !snapshot.exists()) return edit()
+    if (checkout) return edit()
     show('Meus pedidos',`<div class="accountTools"><button>Editar cadastro</button><button>Sair</button></div>
       <section>Carregando pedidos…</section>`)
     modal.querySelector('.accountTools button').onclick = edit
-    modal.querySelector('.accountTools button:last-child').onclick = () => api.signOut(auth)
+    modal.querySelector('.accountTools button:last-child').onclick = logout
     const section = modal.querySelector('section')
     stopWatching = watchOrders(firebase,user.uid,rows => {
       const expanded = new Set(Array.from(section.querySelectorAll('[open]'),card => card.dataset.id))
@@ -125,7 +157,7 @@ function deliveryForm(customer,checkout,save) {
     const details = Object.fromEntries(new FormData(form))
     details.name = details.name.trim()
     details.address = details.address.trim()
-    details.phone = details.phone.replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'')
+    details.phone = normalizePhone(details.phone)
     if (details.name.length < 2 || details.address.length < 6 || !/^[1-9]\d{9,10}$/.test(details.phone)) {
       alert.textContent = 'Confira seu nome, telefone com DDD e endereço completo.'
       return
