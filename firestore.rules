@@ -45,6 +45,7 @@ service cloud.firestore {
         return order.keys().hasOnly(['uid','customer','summary','status','createdAt'])
           && order.uid == request.auth.uid && order.createdAt == request.time
           && order.status == 'Recebido' && validCustomer(order.customer)
+          && order.customer.address.matches('.*\\S.*')
           && order.customer == getAfter(/databases/$(database)/documents/customers/$(request.auth.uid)).data
           && order.summary is string && order.summary.size() > 0 && order.summary.size() <= 60000;
       }

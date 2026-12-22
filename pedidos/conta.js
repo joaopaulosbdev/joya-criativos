@@ -107,7 +107,8 @@ function deliveryForm(customer,checkout,save) {
   show(checkout ? 'Confirmar entrega' : 'Meu cadastro',`<form class="delivery">
     <label>Nome completo<input name="name" autocomplete="name" required maxlength="100"></label>
     <label>Telefone com DDD<input name="phone" type="tel" readonly></label>
-    <label>Endereço para entrega (opcional)<input name="address" autocomplete="street-address" maxlength="300" placeholder="Rua, número, bairro, cidade e CEP"></label>
+    <label>Endereço para entrega ${checkout ? '(obrigatório)' : '(opcional)'}
+      <input name="address" autocomplete="street-address" ${checkout ? 'required' : ''} maxlength="300" placeholder="Rua, número, bairro, cidade e CEP"></label>
     <p class="lines"></p><p role="alert"></p>
     <button class="primary">${checkout ? 'Confirmar pedido' : 'Salvar cadastro'}</button>
   </form>`)
@@ -122,6 +123,11 @@ function deliveryForm(customer,checkout,save) {
     const details = Object.fromEntries(new FormData(form))
     details.name = details.name.trim()
     details.address = details.address.trim()
+    if (checkout && !details.address) {
+      alert.textContent = 'Informe o endereço para entrega.'
+      fields.address.focus()
+      return
+    }
     details.phone = normalizePhone(details.phone)
     if (details.name.length < 2 || !/^[1-9]\d{9,10}$/.test(details.phone)) {
       alert.textContent = 'Confira seu nome e telefone com DDD.'
