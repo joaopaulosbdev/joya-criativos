@@ -43,7 +43,7 @@
     <div class="bar"><h2>Produtos</h2><button class="primary" id="new">Novo produto</button></div>
     <div class="tools">
       <input type="search" id="find" placeholder="Buscar produto" aria-label="Buscar produto">
-      <button id="settings">Categorias e banner</button>
+      <button id="settings">Configurações da loja</button>
     </div>
     <div id="list"></div>
   </section>
@@ -64,6 +64,9 @@
         <label class="toggle"><input type="checkbox" id="customizable"> Permitir personalização</label>
       </div>
       <div id="options" hidden>
+        <label>Taxa de entrega (R$)<input id="deliveryFee" inputmode="decimal"></label>
+        <small>Cidade Universitária e retirada no local continuam grátis.</small>
+        <label>Endereço de retirada<textarea id="pickupAddress" maxlength="300" rows="3" placeholder="Rua, número, bairro, cidade e referência"></textarea></label>
         <label>Categorias em ordem de exibição, uma por linha<textarea id="groups" rows="7"></textarea></label>
         <label>Categoria do botão do banner<select id="featured"></select></label>
       </div>

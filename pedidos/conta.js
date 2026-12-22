@@ -53,6 +53,9 @@ async function openAccount(checkout) {
           await firestore.runTransaction(db,async tx => {
             const latest = await tx.get(ref('shop/catalog'))
             const catalog = JSON.parse(latest.data().json).products
+            const config = latest.data().delivery ?? defaultDelivery
+            const expected = shippingFor(shipping.method,details.address?.district,config)
+            if (expected.fee !== shipping.fee || expected.pickupAddress !== shipping.pickupAddress) throw Error('unavailable')
             if (cartSummary(catalog).summary !== summary) throw Error('unavailable')
             if (shipping.method === 'pickup') {
               const saved = await tx.get(profile)
@@ -99,6 +102,12 @@ async function openAccount(checkout) {
   }
 }
 
+function shippingFor(method,district,config) {
+  if (method === 'pickup') return {method,fee:0,pickupAddress:config.pickupAddress}
+  const free = /^cidade\s+universit[áa]ria$/i.test(district.trim())
+  return {method,fee:free ? 0 : config.fee}
+}
+
 function deliveryForm(customer,checkout,save) {
   let items
   if (checkout) {
@@ -128,14 +137,14 @@ function deliveryForm(customer,checkout,save) {
   const lines = form.querySelector('.lines')
   const area = form.querySelector('.address')
   function shipping() {
-    const method = fields.method.value
-    const free = /^cidade\s+universit[áa]ria$/i.test(fields.district.value.trim())
-    return {method,fee:method === 'pickup' || free ? 0 : 500,subtotal:items.subtotal}
+    const choice = shippingFor(fields.method.value,fields.district.value,deliverySettings ?? defaultDelivery)
+    return {...choice,subtotal:items.subtotal}
   }
   function review() {
     const choice = shipping()
     area.disabled = area.hidden = choice.method === 'pickup'
     lines.textContent = orderText({...items,...choice})
+    if (choice.method === 'pickup' && !choice.pickupAddress) lines.textContent += '\nCombine o endereço de retirada com a Joya.'
   }
   if (checkout) {
     form.oninput = review

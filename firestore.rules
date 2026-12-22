@@ -55,15 +55,18 @@ service cloud.firestore {
     }
     match /orders/{id} {
       function validShipping(order) {
+        let config = get(/databases/$(database)/documents/shop/catalog).data.get('delivery', {});
         let profile = getAfter(/databases/$(database)/documents/customers/$(request.auth.uid)).data;
         return order.fee is int && (order.subtotal == null || (order.subtotal is int && order.subtotal >= 0))
           && ((order.method == 'pickup' && order.fee == 0 && order.customer.address == ''
+              && order.get('pickupAddress','') == config.get('pickupAddress','')
               && profile.name == order.customer.name && profile.phone == order.customer.phone)
             || (order.method == 'delivery' && order.customer == profile && order.customer.address is map
-              && order.fee == (order.customer.address.district.matches('(?i)cidade\\s+universit[áa]ria') ? 0 : 500)));
+              && !('pickupAddress' in order)
+              && order.fee == (order.customer.address.district.matches('(?i)cidade\\s+universit[áa]ria') ? 0 : config.get('fee',500))));
       }
       function validOrder(order) {
-        return order.keys().hasOnly(['uid','customer','summary','status','createdAt','method','fee','subtotal'])
+        return order.keys().hasOnly(['uid','customer','summary','status','createdAt','method','fee','subtotal','pickupAddress'])
           && order.uid == request.auth.uid && order.createdAt == request.time
           && order.status == 'Recebido' && validCustomer(order.customer)
           && validShipping(order)

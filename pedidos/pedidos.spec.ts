@@ -84,11 +84,16 @@ test('Frete fixo por pedido, isenção por bairro e retirada sem endereço', asy
   }
   await page.getByLabel('Bairro').fill('Jardim Cidade Universitária')
   await expect(lines).toContainText('Total: R$ 35,00')
+  await page.evaluate(() => updateDelivery({fee:750,pickupAddress:'Rua das Flores, 10'}))
+  await expect(lines).toContainText('Total: R$ 37,50')
+  await expect(lines).not.toContainText('Rua das Flores')
   await page.getByLabel('Retirar no local').check()
+  await expect(lines).toContainText('Rua das Flores, 10')
   await expect(page.getByLabel('Rua',{exact:true})).toBeHidden()
   await page.getByText('Confirmar pedido').click()
   const link = await page.getByRole('link',{name:'Pagar pelo WhatsApp'}).getAttribute('href')
   expect(new URL(link!).searchParams.get('text')).toContain('Retirada no local grátis')
+  expect(new URL(link!).searchParams.get('text')).toContain('Rua das Flores, 10')
   expect(await page.evaluate(() => window.order.fee)).toBe(0)
 })
 

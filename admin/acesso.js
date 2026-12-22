@@ -54,10 +54,11 @@ async function access() {
       const saved = await firestore.runTransaction(db, async tx => {
         const current = (await tx.get(catalog)).data()
         const data = mergeCatalog(JSON.parse(current.json),next,change)
-        const visible = {...data, products:data.products.filter(p => p.active)}
+        const {delivery = defaultDelivery,...visible} = data
+        visible.products = data.products.filter(p => p.active)
         const version = current.revision + 1
         tx.set(catalog, {revision:version,json:JSON.stringify(data)})
-        tx.set(ref('shop/catalog'), {revision:version,json:JSON.stringify(visible)})
+        tx.set(ref('shop/catalog'), {revision:version,delivery,json:JSON.stringify(visible)})
         if (change.previous && change.previous !== change.id) {
           tx.delete(ref('images/' + change.previous))
         }

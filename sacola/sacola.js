@@ -62,6 +62,14 @@ function cartSummary(catalog = products) {
   }).join('\n\n')
   return {summary,subtotal}
 }
+let deliverySettings
+function updateDelivery(settings = defaultDelivery) {
+  deliverySettings = settings
+  const fee = modal.querySelector('#deliveryNotice')
+  if (fee) fee.textContent = formatPrice(settings.fee)
+  modal.querySelector('form.delivery')?.dispatchEvent(new Event('input'))
+}
+
 function openCart() {
   if (!cart.length) {
     show('Sua sacola','<p>Sua sacola está vazia.</p><button class="primary">Ver produtos</button>')
@@ -72,7 +80,7 @@ function openCart() {
     }
     return
   }
-  show('Sua sacola',`<section></section><p>Entrega por R$ 5,00. Grátis em Cidade Universitária ou na retirada no local.</p>
+  show('Sua sacola',`<section></section><p>Entrega grátis para Cidade Universitária ou se preferir pode retirar no local. <em><span id="deliveryNotice">${formatPrice((deliverySettings ?? defaultDelivery).fee)}</span> para demais localidades</em></p>
     <button class="primary">Finalizar pedido</button>
     <button class="more">Continuar escolhendo</button>`)
   $('.more').onclick = () => modal.close()

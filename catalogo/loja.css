@@ -61,7 +61,14 @@ article .photo {aspect-ratio:1.38}
 .rows .open {flex-direction:row;align-items:center}
 .rows .photo {width:28%;align-self:stretch;aspect-ratio:auto}
 .rows strong {padding-right:32px}
-footer {padding:44px}
+footer {margin-top:36px;border-top:1px solid var(--edge);padding:28px 0 36px;text-align:center;color:#735d72}
+footer a {color:var(--purple);text-decoration:none;font-weight:600}
+footer small {display:block;font:400 13px "Segoe UI",Arial,sans-serif;letter-spacing:normal;text-transform:none;color:inherit}
+footer a:hover {text-decoration:underline}
+.social {display:flex;justify-content:center;gap:14px;margin-bottom:18px}
+.social a {display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#f8eef8}
+.social svg {width:24px;height:24px}
+.social a:hover,.social a:focus-visible {color:white;background:var(--purple)}
 @media(min-width:720px){
   header {padding:12px 0 18px;gap:26px;flex-wrap:nowrap}
   .logo {width:105px;height:80px}

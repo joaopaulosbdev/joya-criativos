@@ -3,6 +3,23 @@ import {pathToFileURL} from 'node:url'
 
 test.use({channel:'msedge', viewport:{width:360,height:800}})
 
+test('Configura entrega e retirada no celular', async ({page}) => {
+  await page.goto(pathToFileURL('admin/index.html').href)
+  await page.evaluate(() => window.startEditor({products:[],categories:['Todos','Festa'],featured:1},
+    async next => window.saved = next))
+  await page.locator('#settings').click()
+  const fee = page.getByLabel('Taxa de entrega')
+  await expect(fee).toHaveValue('5,00')
+  for (const value of ['7,50','0,00']) {
+    await fee.fill(value)
+    await page.getByLabel('Endereço de retirada').fill('Rua das Flores, 10')
+    await page.getByText('Salvar alterações').click()
+    await page.locator('#settings').click()
+    await expect(fee).toHaveValue(value)
+    await expect(page.getByLabel('Endereço de retirada')).toHaveValue('Rua das Flores, 10')
+  }
+})
+
 test('Celular recebe alterações e conserva a edição aberta de outro produto', async ({page}) => {
   await page.goto(pathToFileURL('admin/index.html').href)
   await page.evaluate(() => {

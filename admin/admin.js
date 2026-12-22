@@ -3,12 +3,12 @@ const form = document.querySelector('form')
 const fields = document.querySelector('fieldset')
 const money = value => (value / 100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 
-function readPrice(input) {
+function readPrice(input,allowZero = false) {
   const text = input.value.trim()
   if (!text) return null
   if (!/^\d{1,7}([.,]\d{1,2})?$/.test(text)) throw Error('price')
   const cents = Math.round(Number(text.replace(',','.')) * 100)
-  if (cents < 1) throw Error('price')
+  if (!allowZero && cents < 1) throw Error('price')
   return cents
 }
 
@@ -75,7 +75,11 @@ function startEditor(data, persist) {
     el('details').hidden = options
     el('options').hidden = !options
     el('name').required = !options
-    el('heading').textContent = options ? 'Categorias e banner' : product ? 'Editar produto' : 'Novo produto'
+    el('heading').textContent = options ? 'Configurações da loja' : product ? 'Editar produto' : 'Novo produto'
+    const delivery = data.delivery ?? defaultDelivery
+    el('deliveryFee').value = (delivery.fee / 100).toFixed(2).replace('.',',')
+    el('deliveryFee').required = options
+    el('pickupAddress').value = delivery.pickupAddress
     el('save').textContent = options ? 'Salvar alterações' : 'Salvar produto'
     el('deleteProduct').hidden = !product
     el('photoTitle').textContent = options ? 'Trocar banner' : 'Escolher foto'
@@ -137,6 +141,9 @@ function startEditor(data, persist) {
       if (deleting) {
         next.products.splice(base.products.indexOf(current),1)
       } else if (settings) {
+        const fee = readPrice(el('deliveryFee'),true)
+        if (fee == null) throw Error('price')
+        next.delivery = {fee,pickupAddress:el('pickupAddress').value.trim()}
         const groups = el('groups').value.split('\n').map(s => s.trim()).filter(Boolean)
         next.categories = ['Todos',...groups]
         if (!groups.length || new Set(next.categories).size !== groups.length + 1) throw Error('groups')

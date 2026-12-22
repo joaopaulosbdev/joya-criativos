@@ -1,5 +1,7 @@
 const stages = ['Recebido','Aguardando pagamento','Pago','Confeccionando','Pronto','Saiu para entrega','Entregue','Cancelado']
 
+const defaultDelivery = {fee:500,pickupAddress:''}
+
 function orderNumber(order) {
   return '#' + order.id.slice(-8).toUpperCase()
 }
@@ -13,7 +15,8 @@ function orderText(order) {
   const mode = order.method === 'pickup' ? 'Retirada no local' : 'Entrega'
   const fee = order.fee ? ': ' + formatPrice(order.fee) : ' grátis'
   const total = order.subtotal == null ? 'A combinar' : formatPrice(order.subtotal + order.fee)
-  return order.summary + '\n\n' + mode + fee + '\nTotal: ' + total
+  const address = order.method === 'pickup' && order.pickupAddress ? '\nEndereço de retirada: ' + order.pickupAddress : ''
+  return order.summary + '\n\n' + mode + fee + address + '\nTotal: ' + total
 }
 
 function deliveryAddress(address) {
