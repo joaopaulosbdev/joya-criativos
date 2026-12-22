@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function editor() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/editors/$(request.auth.token.email));
+    }
+    match /shop/catalog {
+      allow get: if true;
+      allow create, update: if editor();
+    }
+    match /private/catalog {
+      allow get, create, update: if editor();
+    }
+    match /images/{id} {
+      allow get: if resource.data.visible == true || editor();
+      allow create, update: if editor() && request.resource.data.url.size() < 400000;
+      allow delete: if editor();
+    }
+  }
+}

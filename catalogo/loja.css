@@ -17,7 +17,10 @@ header button span {display:none}
 .search:focus-within {outline:2px solid var(--purple)}
 input {min-width:0;flex:1;font-size:16px;outline:none;color:var(--ink)}
 .hero {isolation:isolate;position:relative;overflow:hidden;background:#efe4fa;border-radius:20px;padding:25px 5%}
-.hero:before {content:"";position:absolute;inset:0 -11% 0 35%;background:url(../capa.webp) center/cover;mask-image:linear-gradient(90deg,transparent,#000 40%);z-index:-1}
+.hero:before {content:"";position:absolute;inset:0 -11% 0 35%;background:var(--banner,url(../capa.webp)) center/cover;mask-image:linear-gradient(90deg,transparent,#000 40%);z-index:-1}
+.price {color:var(--purple)}
+.price del {color:#766979;font-size:13px;font-weight:400}
+.info,dialog {overflow-wrap:anywhere}
 small {display:flex;align-items:center;gap:6px;text-transform:uppercase;font-size:clamp(9px,1.1vw,12px);letter-spacing:.11em;color:var(--purple);font-weight:700}
 small svg {width:16px}
 h1 {font:normal clamp(30px,7.9vw,60px)/.99 Georgia,serif;margin:12px 0 20px;letter-spacing:-.045em}

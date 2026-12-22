@@ -1,0 +1,34 @@
+[hidden] {display:none!important}
+body {background:#faf7fb}
+main,header {max-width:820px}
+header {flex-wrap:nowrap}
+#login {margin:9vh auto 0;background:linear-gradient(125deg,#efe1f9,#fce9ee);border-radius:24px;padding:38px 7%}
+#login h1 {font-size:clamp(38px,8vw,60px);margin:16px 0 30px}
+#status,#error {color:#873259;overflow-wrap:anywhere}
+.tools,.prices {display:flex;align-items:center;gap:12px}
+.tools {margin-bottom:18px}
+.tools button {font-size:14px;color:var(--purple)}
+#list {background:white;border-radius:20px;overflow:hidden}
+#list button {text-align:left;padding:16px;width:100%;justify-content:start;gap:14px;border-bottom:1px solid var(--edge)}
+#list button:after {content:'›';margin-left:auto;color:var(--purple);font-size:22px}
+#list button:hover {background:#f5edf7}
+#list span {overflow-wrap:anywhere}
+#list small {margin-top:6px;letter-spacing:0;text-transform:none;font-weight:400;font-size:14px}
+#list img {width:58px;height:58px;object-fit:cover;border-radius:12px}
+#list p {padding:12px}
+body:has(dialog[open]) {overflow:hidden}
+dialog {color:inherit;width:min(100%,520px);max-width:100%;border:0;border-radius:24px;padding:22px;max-height:94dvh}
+dialog::backdrop {background:#27112780}
+fieldset {border:none;margin:0;padding:0;min-width:0}
+label {display:block;margin-bottom:16px;font-weight:600;font-size:14px}
+input,select,textarea {font:400 16px "Segoe UI",sans-serif;color:inherit;border:1px solid #dbcede;border-radius:12px;width:100%;padding:11px;background:white;margin-top:5px}
+textarea {resize:vertical}
+.toggle {display:flex;align-items:center;gap:6px}
+input[type=checkbox] {width:20px;height:20px;accent-color:var(--purple)}
+.prices {align-items:end}
+.prices label {flex:1;min-width:0}
+#preview {max-width:100%;height:128px;border-radius:12px;object-fit:contain;margin-bottom:10px}
+#save {width:100%;height:48px}
+#close {font-size:26px;width:40px}
+button:disabled {opacity:.6}
+@media(max-width:600px){dialog{margin:auto auto 0;border-radius:22px 22px 0 0}}

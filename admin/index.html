@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Painel | Joya Criativos</title>
+  <link rel="stylesheet" href="../catalogo/loja.css">
+  <link rel="stylesheet" href="admin.css">
+  <script defer src="../catalogo/nuvem.js"></script>
+  <script defer src="admin.js"></script>
+  <script defer src="acesso.js"></script>
+</head>
+<body>
+<header>
+  <a href="/" class="logo"><img src="../logo.svg" alt="Joya Criativos"></a>
+  <a href="/">Ver loja ↗</a>
+  <button hidden id="logout">Sair</button>
+</header>
+<main>
+  <section id="login">
+    <small>Joya Criativos</small>
+    <h1>Painel da loja</h1>
+    <button class="primary" id="signin" disabled>Entrar com Google</button>
+  </section>
+  <p role="status" id="status">Conectando…</p>
+  <section hidden id="editor">
+    <div class="bar"><h2>Produtos</h2><button class="primary" id="new">Novo produto</button></div>
+    <div class="tools">
+      <input type="search" id="find" placeholder="Buscar produto" aria-label="Buscar produto">
+      <button id="settings">Categorias e banner</button>
+    </div>
+    <div id="list"></div>
+  </section>
+</main>
+<dialog id="sheet">
+  <form>
+    <div class="bar"><h2 id="heading"></h2><button type="button" id="close" aria-label="Fechar">×</button></div>
+    <fieldset>
+      <div id="details">
+        <label>Nome do produto<input id="name" maxlength="90" required></label>
+        <label>Categoria<select id="category"></select></label>
+        <label>Descrição<textarea id="description" maxlength="500"></textarea></label>
+        <div class="prices">
+          <label>Preço (R$)<input id="price" inputmode="decimal" placeholder="A combinar"></label>
+          <label>Preço promocional (R$)<input id="sale" inputmode="decimal" placeholder="Opcional"></label>
+        </div>
+        <label class="toggle"><input type="checkbox" id="active"> Exibir na loja</label>
+      </div>
+      <div id="options" hidden>
+        <label>Categorias em ordem de exibição, uma por linha<textarea id="groups" rows="7"></textarea></label>
+        <label>Categoria do botão do banner<select id="featured"></select></label>
+      </div>
+      <img hidden id="preview" alt="Prévia">
+      <label class="upload"><span id="photoTitle">Escolher foto</span><input id="photo" type="file" accept="image/*"></label>
+      <button type="button" id="remove">Remover foto</button>
+      <p role="alert" id="error"></p>
+      <button class="primary" id="save">Salvar produto</button>
+    </fieldset>
+  </form>
+</dialog>
+</body>
+</html>

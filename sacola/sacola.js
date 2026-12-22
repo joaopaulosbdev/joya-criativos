@@ -32,10 +32,11 @@ function quantity(item,container) {
 }
 function customize(product) {
   const item = {name: product.name, qty:1}
-  show(product.name, `${photo(product)}<p>${product.description}</p>
+  show(escapeText(product.name), `${photo(product)}<p>${escapeText(product.description)}</p>${prices(product)}
     <label>Personalização<textarea maxlength="300" placeholder="Nome, tema, cores ou outros detalhes"></textarea></label>
     <div class="bar"><strong>Quantidade</strong></div>
     <button class="primary">Adicionar à sacola ${icon('bag')}</button>`)
+  loadPhoto(modal,product)
   quantity(item,modal.querySelector('.bar:last-of-type'))
   modal.querySelector('.primary').onclick = () => {
     item.notes = $('textarea').value.trim()
@@ -67,7 +68,9 @@ function openCart() {
     const row = document.createElement('div')
     row.className = 'line'
     row.innerHTML = '<strong></strong><p></p><div class="bar"><button aria-label="Remover item">Remover</button></div>'
+    const product = products.find(p => p.name === item.name)
     row.querySelector('strong').textContent = item.name
+    if (product?.price) row.querySelector('strong').insertAdjacentHTML('afterend',' · ' + prices(product))
     row.querySelector('p').textContent = item.notes
     row.querySelector('button').onclick = () => {
       cart.splice(index,1)

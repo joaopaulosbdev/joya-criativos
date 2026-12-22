@@ -32,9 +32,37 @@ const icon = key => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${path
 const $ = selector => document.querySelector(selector)
 document.querySelectorAll('[data-icon]').forEach(el => el.outerHTML = icon(el.dataset.icon))
 
+function escapeText(value) {
+  return value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+}
+function prices(product) {
+  if (!product.price) return ''
+  const money = cents => (cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
+  const old = product.sale ? `<del>${money(product.price)}</del> ` : ''
+  return `<strong class="price">${old}${money(product.sale || product.price)}</strong>`
+}
 function photo(product) {
-  return `<span class="photo tone${product.category}">${icon(icons[product.category])}
-    <img src="fotos/${product.id}.jpg" alt="" onerror="this.remove()"></span>`
+  const image = product.image ? '<img alt="" hidden>' : ''
+  return `<span class="photo tone${product.category}">${icon(icons[product.category] || 'gift')}${image}</span>`
+}
+const observer = new IntersectionObserver(entries => {
+  for (const {target,isIntersecting} of entries) {
+    if (!isIntersecting) continue
+    observer.unobserve(target)
+    getPhoto(target.dataset.id).then(url => {
+      target.src = url
+      target.hidden = false
+    }).catch(() => {})
+  }
+}, {rootMargin:'180px'})
+function loadPhoto(parent,product) {
+  const img = parent.querySelector('.photo img')
+  if (!img) return
+  img.dataset.id = product.image
+  img.hidden = false
+  img.style.opacity = 0
+  img.onload = () => img.style.opacity = 1
+  observer.observe(img)
 }
 
 const favorites = new Set(JSON.parse(localStorage.joyaFavorites || '[]'))
@@ -53,13 +81,16 @@ function render() {
   const filtered = products.filter(p =>
     (!selected || selected === p.category) && (!onlyFavorites || favorites.has(p.id)) &&
     normalize(p.name + ' ' + p.description + ' ' + categories[p.category]).includes(query))
+  observer.disconnect()
   $('#items').replaceChildren()
   for (const product of filtered) {
     const card = document.createElement('article')
     card.innerHTML = `<button class="open">${photo(product)}
-      <span class="info"><strong>${product.name}</strong><span>${product.description}</span>
+      <span class="info"><strong>${escapeText(product.name)}</strong><span>${escapeText(product.description)}</span>
+      ${prices(product)}
       <b>Personalizar ${icon('plus')}</b></span></button>
-      <button class="like" aria-label="Favoritar ${product.name}" aria-pressed="${favorites.has(product.id)}">${icon('heart')}</button>`
+      <button class="like" aria-label="Favoritar ${escapeText(product.name)}" aria-pressed="${favorites.has(product.id)}">${icon('heart')}</button>`
+    loadPhoto(card,product)
     card.querySelector('.open').onclick = () => customize(product)
     card.querySelector('.like').onclick = () => {
       if (!favorites.delete(product.id)) favorites.add(product.id)
@@ -79,16 +110,20 @@ function filter(index, saved = false) {
   search.value = ''
   render()
 }
-categories.forEach((name,index) => {
-  const button = document.createElement('button')
-  button.innerHTML = icon(icons[index]) + name
-  button.onclick = () => filter(index)
-  $('nav').append(button)
-})
+let featured = 2
+function navigation() {
+  $('nav').replaceChildren()
+  categories.forEach((name,index) => {
+    const button = document.createElement('button')
+    button.innerHTML = icon(icons[index] || 'gift') + escapeText(name)
+    button.onclick = () => filter(index)
+    $('nav').append(button)
+  })
+}
 $('#favorites').onclick = () => filter(0,!onlyFavorites)
 $('#kits').onclick = () => {
-  filter(2)
-  $('nav').children[2].scrollIntoView({block:'start',inline:'center',behavior:'smooth'})
+  filter(featured)
+  $('nav').children[featured].scrollIntoView({block:'start',inline:'center',behavior:'smooth'})
 }
 search.oninput = () => {
   selected = 0
@@ -101,4 +136,26 @@ document.querySelectorAll('.switch button').forEach((button,index,buttons) => {
     buttons.forEach(el => el.setAttribute('aria-pressed',el === button))
   }
 })
-render()
+navigation()
+if (!connection) render()
+else {
+  $('#items').textContent = 'Carregando produtos…'
+  const offline = () => { $('#items').textContent = 'Catálogo indisponível. Recarregue a página.' }
+  connection.then(({ref,firestore}) => {
+    firestore.onSnapshot(ref('shop/catalog'), snapshot => {
+      if (!snapshot.exists()) return offline()
+      const data = JSON.parse(snapshot.data().json)
+      selected = Math.max(0,data.categories.indexOf(categories[selected]))
+      products.splice(0,products.length,...data.products)
+      categories.splice(0,categories.length,...data.categories)
+      featured = data.featured
+      $('#kits').innerHTML = 'Ver ' + escapeText(categories[featured].toLowerCase()) + icon('arrow')
+      $('.hero').style.removeProperty('--banner')
+      if (data.banner) getPhoto(data.banner).then(url => {
+        $('.hero').style.setProperty('--banner', 'url("' + url + '")')
+      }).catch(() => {})
+      navigation()
+      render()
+    },offline)
+  }).catch(offline)
+}
