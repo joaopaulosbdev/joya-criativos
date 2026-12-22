@@ -1,4 +1,5 @@
-import { copyFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { dirname } from 'node:path'
 
 const files = [
@@ -19,3 +20,11 @@ for (const file of files) {
   mkdirSync(dirname(target), { recursive: true })
   copyFileSync(file, target)
 }
+
+// Cada revisão do painel aponta para as versões correspondentes dos scripts e estilos.
+const panel = 'dist/admin/index.html'
+const html = readFileSync(panel,'utf8').replace(/(src|href)="([^"]+\.(?:js|css))"/g, (_,attr,file) => {
+  const hash = createHash('sha256').update(readFileSync('dist/admin/' + file)).digest('hex').slice(0,12)
+  return `${attr}="${file}?v=${hash}"`
+})
+writeFileSync(panel,html)

@@ -39,7 +39,7 @@ function startEditor(data, persist) {
   el('login').hidden = true
   el('editor').hidden = false
   const sheet = el('sheet')
-  let current, settings, previous, remove
+  let current, settings, previous, remove, base
   function list() {
     const query = el('find').value.toLowerCase().trim()
     const rows = data.products.filter(p => p.name.toLowerCase().includes(query))
@@ -66,6 +66,7 @@ function startEditor(data, persist) {
     if (!rows.length) el('list').innerHTML = '<p>Nenhum produto encontrado.</p>'
   }
   function edit(product, options = false) {
+    base = data
     current = product
     settings = options
     remove = false
@@ -124,7 +125,8 @@ function startEditor(data, persist) {
     if (deleting && (!current || !confirm('Excluir “' + current.name + '” e sua foto? Os pedidos anteriores serão preservados.'))) return
     fields.disabled = el('close').disabled = true
     el('error').textContent = ''
-    const next = structuredClone(data)
+    const next = structuredClone(base)
+    let productId = current?.id
     try {
       const file = !deleting && el('photo').files[0]
       const url = file ? await compress(file,settings).catch(error => {
@@ -133,12 +135,12 @@ function startEditor(data, persist) {
       const image = url ? crypto.randomUUID() : remove || deleting ? null : previous || null
       let visible = true
       if (deleting) {
-        next.products.splice(data.products.indexOf(current),1)
+        next.products.splice(base.products.indexOf(current),1)
       } else if (settings) {
         const groups = el('groups').value.split('\n').map(s => s.trim()).filter(Boolean)
         next.categories = ['Todos',...groups]
         if (!groups.length || new Set(next.categories).size !== groups.length + 1) throw Error('groups')
-        const index = id => next.categories.indexOf(data.categories[id])
+        const index = id => next.categories.indexOf(base.categories[id])
         next.featured = index(Number(el('featured').value))
         for (const p of next.products) p.category = index(p.category)
         if (next.featured < 1 || next.products.some(p => p.category < 1)) throw Error('used')
@@ -152,12 +154,13 @@ function startEditor(data, persist) {
         visible = el('active').checked
         const product = {id:current?.id || crypto.randomUUID(),name,description:el('description').value.trim(),
           category:Number(el('category').value),price,sale,image,active:visible,customizable:el('customizable').checked}
-        if (current) next.products[data.products.indexOf(current)] = product
+        productId = product.id
+        if (current) next.products[base.products.indexOf(current)] = product
         else next.products.unshift(product)
       }
-      await persist(next,{previous,id:image,url,visible})
+      const saved = await persist(next,{previous,id:image,url,visible,base,productId})
       if (url) images.set(image,Promise.resolve(url))
-      data = next
+      data = saved || next
       el('find').value = ''
       list()
       sheet.close()
@@ -169,7 +172,7 @@ function startEditor(data, persist) {
         groups:'Inclua categorias sem repetições.', used:'Mantenha as categorias usadas por produtos ou pelo banner.',
         photo:'Escolha outra foto em JPEG, PNG ou WebP.',
         webp:'Este navegador não gerou WebP. Use outro navegador atualizado para enviar a foto.',
-        conflict:'O catálogo mudou em outro aparelho. Recarregue a página antes de editar.'
+        conflict:'Este cadastro mudou em outro aparelho. Feche e abra a edição novamente para ver a versão atual.'
       }
       el('error').textContent = messages[error.message] || 'Não foi possível salvar. Verifique a conexão e tente novamente.'
     } finally {
@@ -177,4 +180,8 @@ function startEditor(data, persist) {
     }
   }
   list()
+  return latest => {
+    data = latest
+    list()
+  }
 }

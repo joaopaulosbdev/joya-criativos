@@ -2,6 +2,10 @@
   "firestore": {"rules":"firestore.rules"},
   "hosting": {
     "site": "joya-criativos",
+    "headers": [{
+      "source": "/admin{,/**}",
+      "headers": [{"key": "Cache-Control","value": "no-cache, must-revalidate"}]
+    }],
     "public": "dist",
     "predeploy": "node publicar.mjs"
   }

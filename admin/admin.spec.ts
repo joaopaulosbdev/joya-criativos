@@ -3,6 +3,39 @@ import {pathToFileURL} from 'node:url'
 
 test.use({channel:'msedge', viewport:{width:360,height:800}})
 
+test('Celular recebe alterações e conserva a edição aberta de outro produto', async ({page}) => {
+  await page.goto(pathToFileURL('admin/index.html').href)
+  await page.evaluate(() => {
+    const products = ['Topo','Caneca'].map(name => ({name,id:name,active:true,category:1}))
+    const initial = {products,categories:['Todos','Festa'],featured:1}
+    window.remote = structuredClone(initial)
+    window.refresh = window.startEditor(initial,async (next,change) => {
+      window.remote = mergeCatalog(window.remote,next,change)
+      return structuredClone(window.remote)
+    })
+  })
+  await page.getByText('Caneca').click()
+  await page.getByLabel('Permitir personalização').uncheck()
+  await page.evaluate(() => {
+    window.remote.products[0].customizable = false
+    window.refresh(structuredClone(window.remote))
+  })
+  await page.getByText('Salvar produto').click()
+  await expect(page.locator('#sheet')).not.toBeVisible()
+  expect(await page.evaluate(() => window.remote.products.map(p => p.customizable))).toEqual([false,false])
+  await page.getByText('Topo').click()
+  await expect(page.getByLabel('Permitir personalização')).not.toBeChecked()
+  await page.evaluate(() => {
+    window.remote.products[0].name = 'Topo novo'
+    window.refresh(structuredClone(window.remote))
+  })
+  await page.getByLabel('Permitir personalização').check()
+  await page.getByText('Salvar produto').click()
+  await expect(page.getByRole('alert')).toContainText('outro aparelho')
+  await page.getByLabel('Fechar').click()
+  await expect(page.getByText('Topo novo')).toBeVisible()
+})
+
 test('Recusa PNG quando o navegador não consegue gerar WebP', async ({page}) => {
   await page.goto(pathToFileURL('admin/index.html').href)
   const result = await page.evaluate(async () => {
