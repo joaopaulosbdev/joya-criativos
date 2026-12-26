@@ -11,6 +11,11 @@ header {display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:8px 0 16
 .logo {margin-right:auto;overflow:hidden;width:82px;height:68px}
 .logo img {width:100px;flex:none}
 header button {height:42px}
+#account {min-height:42px}
+.themes:not(:empty) {display:flex;gap:8px;overflow:auto;padding:2px 0 12px;margin-bottom:8px}
+.themes button {flex:none;background:#f7eff8;color:var(--purple);min-height:40px;padding:8px 15px;border-radius:22px;font-size:14px;max-width:90%;overflow-wrap:anywhere}
+.themes button[aria-pressed=true] {background:var(--purple);color:white}
+#suggestions:not(:empty) {flex-wrap:wrap;max-height:126px}
 header button span {display:none}
 #count {background:var(--purple);color:white;font-size:12px;border-radius:30px;min-width:21px;padding:3px}
 .search {order:4;width:100%;padding:0 16px;background:#f8f6f9;border:1px solid var(--edge);border-radius:28px;height:44px;color:#817484}

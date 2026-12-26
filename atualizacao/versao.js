@@ -5,6 +5,7 @@
 
   function busy() {
     return document.querySelector('dialog[open], #login:not([hidden]) #signin:disabled, #orders:not([hidden]) .order[open]') ||
+      document.querySelector('#history form:has(input:disabled), #history form[data-editing]') ||
       document.activeElement?.matches('input, textarea, select')
   }
 

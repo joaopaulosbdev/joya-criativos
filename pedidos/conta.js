@@ -1,10 +1,18 @@
+const historyPage = document.querySelector('#history')
+const accountView = historyPage || document.querySelector('dialog')
 const session = connection && Promise.all([connection,import(sdk+'firebase-auth.js')]).then(async ([firebase,api]) => {
   const auth = api.getAuth(firebase.instance)
   await auth.authStateReady()
   if (auth.currentUser?.isAnonymous) await api.signOut(auth)
   let uid = auth.currentUser?.uid
   api.onAuthStateChanged(auth,user => {
-    if (uid && uid !== user?.uid) modal.close()
+    if (uid && uid !== user?.uid) {
+      if (historyPage) {
+        stopHistory()
+        historyPage.replaceChildren()
+        location.replace('../index.html')
+      } else accountView.close()
+    }
     uid = user?.uid
   })
   return {...firebase,api,auth}
@@ -15,8 +23,7 @@ function stopHistory() {
   stopWatching?.()
   stopWatching = null
 }
-modal.addEventListener('close',stopHistory)
-$('#account').onclick = () => openAccount(false)
+accountView.addEventListener('close',stopHistory)
 
 function normalizePhone(text) {
   return text.replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'')
@@ -25,13 +32,13 @@ function normalizePhone(text) {
 async function openAccount(checkout) {
   stopHistory()
   show(checkout ? 'Finalizar pedido' : 'Minha conta','<p>Carregando…</p>')
-  const holder = modal.querySelector('p')
+  const holder = accountView.querySelector('p')
   const firebase = await session
-  if (!modal.open || !holder.isConnected) return
+  if ((!historyPage && !accountView.open) || !holder.isConnected) return
   if (!firebase?.auth.currentUser || firebase.auth.currentUser.isAnonymous) {
     return phoneLogin(async (details,password,register) => {
       await authenticate(firebase,details,password,register)
-      if (modal.open) openAccount(checkout)
+      if (historyPage || accountView.open) openAccount(checkout)
     })
   }
   const {auth,api,ref,firestore,db} = firebase
@@ -39,7 +46,7 @@ async function openAccount(checkout) {
   const profile = ref('customers/'+user.uid)
   try {
     const snapshot = await firestore.getDocFromServer(profile)
-    if (!holder.isConnected || !modal.open || user !== auth.currentUser) return
+    if (!holder.isConnected || (!historyPage && !accountView.open) || user !== auth.currentUser) return
     const customer = snapshot.data() || {phone:user.email.split('@')[0]}
     function logout() {
       api.signOut(auth)
@@ -79,24 +86,11 @@ async function openAccount(checkout) {
       signout.className = 'more'
       signout.textContent = 'Sair da conta'
       signout.onclick = logout
-      modal.querySelector('form').append(signout)
+      accountView.querySelector('form').append(signout)
       signout.type = 'button'
     }
     if (checkout || !customer.name) return edit()
-    show('Meus pedidos',`<div class="accountTools"><button>Editar cadastro</button><button>Sair</button></div>
-      <section>Carregando pedidos…</section>`)
-    modal.querySelector('.accountTools button').onclick = edit
-    modal.querySelector('.accountTools button:last-child').onclick = logout
-    const section = modal.querySelector('section')
-    stopWatching = watchOrders(firebase,user.uid,rows => {
-      const expanded = new Set(Array.from(section.querySelectorAll('[open]'),card => card.dataset.id))
-      section.replaceChildren(...rows.map(order => {
-        const card = orderCard(order)
-        card.open = expanded.has(order.id)
-        return card
-      }))
-      if (!rows.length) section.textContent = 'Você ainda não fez pedidos.'
-    },() => section.textContent = 'Não foi possível carregar os pedidos. Entre novamente.')
+    showHistory(firebase,user,edit,logout)
   } catch {
     if (holder.isConnected) holder.textContent = 'Confira sua conexão e tente novamente.'
   }
@@ -129,8 +123,8 @@ function deliveryForm(customer,checkout,save) {
     <fieldset class="address"></fieldset>
     <p class="lines"></p><p role="alert"></p>
     <button class="primary">${checkout ? 'Confirmar pedido' : 'Salvar cadastro'}</button>
-  </form>`)
-  const form = modal.querySelector('form')
+  </form>`, !checkout && !!customer.name)
+  const form = accountView.querySelector('form')
   const fields = form.elements
   for (const key of ['name','phone']) fields.namedItem(key).value = customer[key] || ''
   const readAddress = addressFields(form,customer.address,checkout)
@@ -170,9 +164,9 @@ function deliveryForm(customer,checkout,save) {
       return
     }
     for (const field of fields) field.disabled = true
-    const close = modal.querySelector('.bar button')
+    const close = accountView.querySelector('.bar button')
     close.disabled = true
-    modal.oncancel = e => e.preventDefault()
+    accountView.oncancel = e => e.preventDefault()
     alert.textContent = 'Salvando…'
     try {
       await save(details,items?.summary,choice)
@@ -180,7 +174,7 @@ function deliveryForm(customer,checkout,save) {
       alert.textContent = error.message === 'unavailable' ? 'O catálogo mudou. Abra a sacola e revise os itens.' :
         'Não foi possível salvar. Confira a conexão e tente novamente.'
     } finally {
-      modal.oncancel = null
+      accountView.oncancel = null
       close.disabled = false
       for (const field of fields) field.disabled = false
       if (checkout) area.disabled = area.hidden
@@ -189,8 +183,7 @@ function deliveryForm(customer,checkout,save) {
 }
 
 function receipt(order) {
-  show('Pedido recebido','<p></p><button class="more">Meus pedidos</button>')
-  modal.querySelector('p').textContent = 'Acompanhe o pedido ' + orderNumber(order) + ' em Meus pedidos.'
-  modal.querySelector('.more').before(contact(order))
-  modal.querySelector('.more').onclick = () => openAccount(false)
+  show('Pedido recebido','<p></p><a class="more" href="pedidos/index.html">Meus pedidos</a>')
+  accountView.querySelector('p').textContent = 'Acompanhe o pedido ' + orderNumber(order) + ' em Meus pedidos.'
+  accountView.querySelector('.more').before(contact(order))
 }

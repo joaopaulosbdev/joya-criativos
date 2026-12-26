@@ -39,6 +39,21 @@
 .delivery .lines a {display:grid;place-items:center;min-height:46px;margin-top:12px;border:1px solid currentColor;border-radius:24px;color:var(--purple);background:white;text-decoration:none}
 .delivery .lines a:is(:hover,:focus-visible) {background:var(--purple);color:white}
 .delivery [role=alert] {color:#942842}
-dialog .accountTools {display:flex;justify-content:space-between;margin:12px 0}
-dialog .accountTools button {min-height:40px;color:var(--purple)}
+.customer {background:#fcf9fc}
+.customer header,#history {max-width:680px}
+.customer header {border-bottom:1px solid var(--edge)}
+.customer #account,#history button:not(.primary) {color:var(--purple);min-height:44px}
+#history {padding:16px 0 48px}
+#history h1 {font-size:clamp(32px,7vw,42px);margin:12px 0}
+#history .delivery {background:white;padding:20px;border:1px solid var(--edge);border-radius:20px}
+#history .delivery label {font-weight:600}
+#history .delivery input {background:white;font-weight:400}
+#history .primary,#history .more {width:100%;min-height:46px;font-size:15px}
+#history .more {margin-top:8px}
+#history .accountTools {display:flex;justify-content:space-between;margin:0 0 16px}
+#history .accountTools button:first-child {background:#f3e7f5;padding:0 18px;border-radius:24px}
+#history #orders:has(>p) {text-align:center;background:white;border-radius:18px;padding:24px}
+#history .order summary {padding:20px;grid-template-columns:1fr auto;align-items:center}
+#history .order b {grid-column:1/-1}
+#history .order summary:after {grid-column:1/-1;margin-top:6px}
 dialog button:disabled,.order button:disabled {opacity:.5;cursor:default}

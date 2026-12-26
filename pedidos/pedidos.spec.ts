@@ -3,6 +3,55 @@ import {pathToFileURL} from 'node:url'
 
 test.use({channel:'msedge', viewport:{width:360,height:800}})
 
+test('Histórico do cliente mantém detalhes abertos na atualização de status', async ({page}) => {
+  await page.route('https://joya.test/**',route => {
+    const path = new URL(route.request().url()).pathname.slice(1)
+    if (path === 'catalogo/nuvem.js') return route.fulfill({contentType:'text/javascript',body:`
+      const sdk = '/'
+      const customer = {name:'Ana',phone:'82999999999',address:''}
+      const connection = Promise.resolve({ref:path => path,firestore:{
+        getDocFromServer:async () => ({data:()=>customer}),
+        doc:()=>({}),collection:()=>({}),where:(key,op,value)=>value,query:(_,uid)=>uid,
+        onSnapshot(uid,options,render) {
+          if (uid !== 'ana') throw Error()
+          window.updateStatus = status => render({metadata:{},docs:[{id:'pedido123',data:()=>({
+            customer,summary:'Caneca',status,createdAt:{toDate:()=>new Date()}
+          })}]})
+          window.updateStatus('Recebido')
+          return () => {}
+        }
+      }})
+    `})
+    if (path === 'firebase-auth.js') return route.fulfill({contentType:'text/javascript',body:`
+      export const getAuth = () => ({authStateReady:async()=>{},currentUser:{uid:'ana'}})
+      export const onAuthStateChanged = () => {}
+    `})
+    return route.fulfill({path})
+  })
+  await page.goto('https://joya.test/pedidos/index.html')
+  await page.getByText('Recebido').click()
+  await page.evaluate(() => window.updateStatus('Confeccionando'))
+  await expect(page.locator('main details[open]')).toContainText('Confeccionando')
+  await expect(page.getByText('Caneca')).toBeVisible()
+  await page.getByText('Editar cadastro').click()
+  await expect(page.getByLabel('Nome completo')).toHaveValue('Ana')
+  await page.getByText('Cancelar').click()
+  await expect(page.getByText('Recebido')).toBeVisible()
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(360)
+})
+
+test('Pedidos abre uma página própria com acesso à conta e retorno à loja', async ({page}) => {
+  await page.goto(pathToFileURL('index.html').href)
+  await page.getByLabel('Minha conta e pedidos').click()
+  await expect(page).toHaveURL(/pedidos\/index.html/)
+  await expect(page.locator('dialog')).toHaveCount(0)
+  await expect(page.getByLabel('Telefone com DDD')).toBeVisible()
+  await page.getByText('Criar conta').click()
+  await expect(page.getByLabel('Nome completo')).toBeVisible()
+  await page.getByText('Voltar à loja').click()
+  await expect(page.locator('#items')).toBeVisible()
+})
+
 test('Cadastro com DDI brasileiro e confirmação de senha', async ({page}) => {
   await page.goto(pathToFileURL('index.html').href)
   await page.evaluate(() => {
@@ -107,6 +156,8 @@ test('Frete fixo por pedido, isenção por bairro e retirada sem endereço', asy
   expect(new URL(link!).searchParams.get('text')).toContain('Retirada no local grátis')
   expect(new URL(link!).searchParams.get('text')).toContain('Rua das Flores, 10')
   expect(await page.evaluate(() => window.order.fee)).toBe(0)
+  await page.getByRole('link',{name:'Meus pedidos'}).click()
+  await expect(page).toHaveURL(/pedidos\/index.html/)
 })
 
 test('CEP indisponível permite preencher à mão e preservar o complemento', async ({page}) => {

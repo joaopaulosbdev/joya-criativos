@@ -10,6 +10,7 @@
   <script defer src="../pedidos/pedidos.js"></script>
   <script defer src="pedidos.js"></script>
   <script defer src="../catalogo/nuvem.js"></script>
+  <script defer src="../catalogo/temas.js"></script>
   <script defer src="admin.js"></script>
   <script defer src="acesso.js"></script>
 </head>
@@ -55,6 +56,8 @@
       <div id="details">
         <label>Nome do produto<input id="name" maxlength="90" required></label>
         <label>Categoria<select id="category"></select></label>
+        <label>Temas (opcional, separe por vírgulas)<input id="productThemes" maxlength="240" placeholder="Anime, Séries, Filmes"></label>
+        <div class="themes" id="suggestions"></div>
         <label>Descrição<textarea id="description" maxlength="500"></textarea></label>
         <div class="prices">
           <label>Preço (R$)<input id="price" inputmode="decimal" placeholder="A combinar"></label>

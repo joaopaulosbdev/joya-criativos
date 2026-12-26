@@ -42,7 +42,7 @@ function startEditor(data, persist) {
   let current, settings, previous, remove, base
   function list() {
     const query = el('find').value.toLowerCase().trim()
-    const rows = data.products.filter(p => p.name.toLowerCase().includes(query))
+    const rows = data.products.filter(p => normalize([p.name,...p.themes || []].join(' ')).includes(normalize(query)))
     el('list').replaceChildren()
     for (const product of rows) {
       const button = document.createElement('button')
@@ -52,6 +52,7 @@ function startEditor(data, persist) {
       const price = product.sale || product.price
       info.textContent = (product.active ? data.categories[product.category] : 'Pausado') +
         ' · ' + (price ? money(price) : 'A combinar')
+      if (product.themes?.length) info.textContent += ' · ' + product.themes.join(', ')
       title.append(info)
       if (product.image) {
         const img = new Image()
@@ -91,6 +92,7 @@ function startEditor(data, persist) {
     el('name').value = product?.name || ''
     el('description').value = product?.description || ''
     el('category').value = product?.category || 1
+    if (!options) editThemes(product,data.products)
     el('active').checked = product?.active ?? true
     el('customizable').checked = product ? product.customizable !== false : false
     for (const key of ['price','sale']) {
@@ -160,6 +162,7 @@ function startEditor(data, persist) {
         if (!name) throw Error('name')
         visible = el('active').checked
         const product = {id:current?.id || crypto.randomUUID(),name,description:el('description').value.trim(),
+          themes:uniqueThemes(el('productThemes').value.split(',')),
           category:Number(el('category').value),price,sale,image,active:visible,customizable:el('customizable').checked}
         productId = product.id
         if (current) next.products[base.products.indexOf(current)] = product

@@ -28,7 +28,7 @@ function phoneLogin(enter, register = false, previousPhone = '') {
     <button class="primary">${register ? 'Criar conta' : 'Entrar'}</button>
     <button class="more" type="button">${register ? 'Já tenho conta' : 'Criar conta'}</button>
   </form>`)
-  const form = modal.querySelector('form')
+  const form = accountView.querySelector('form')
   const error = form.querySelector('[role=alert]')
   const fields = form.elements
   fields.phone.value = previousPhone
@@ -53,9 +53,9 @@ function phoneLogin(enter, register = false, previousPhone = '') {
     }
     const details = register ? {phone,name,address:readAddress()} : {phone}
     if (details.address === null) return
-    const close = modal.querySelector('.bar button')
+    const close = accountView.querySelector('.bar button')
     close.disabled = true
-    modal.oncancel = event => event.preventDefault()
+    accountView.oncancel = event => event.preventDefault()
     for (const field of fields) field.disabled = true
     error.textContent = register ? 'Criando conta…' : 'Entrando…'
     try {
@@ -73,7 +73,7 @@ function phoneLogin(enter, register = false, previousPhone = '') {
     } finally {
       for (const field of fields) field.disabled = false
       close.disabled = false
-      modal.oncancel = null
+      accountView.oncancel = null
     }
   }
 }

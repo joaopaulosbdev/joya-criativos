@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="sacola/sacola.css">
   <link rel="stylesheet" href="pedidos/pedidos.css">
   <script defer src="catalogo/nuvem.js"></script>
+  <script defer src="catalogo/temas.js"></script>
   <script defer src="catalogo/catalogo.js"></script>
   <script defer src="sacola/sacola.js"></script>
   <script defer src="pedidos/pedidos.js"></script>
@@ -19,7 +20,7 @@
   <header>
     <a href="./index.html" class="logo"><img src="logo.svg" alt="Joya Criativos"></a>
     <label class="search"><i data-icon="search"></i><input type="search" placeholder="O que você procura?" aria-label="Buscar produtos"></label>
-    <button id="account" aria-label="Minha conta e pedidos"><i data-icon="user"></i>Pedidos</button>
+    <a id="account" href="pedidos/index.html" aria-label="Minha conta e pedidos"><i data-icon="user"></i>Pedidos</a>
     <button id="favorites" aria-label="Favoritos" aria-pressed="false"><i data-icon="heart"></i><span>Favoritos</span></button>
     <button id="bag" aria-label="Sacola"><i data-icon="bag"></i><span>Sacola</span><b id="count">0</b></button>
   </header>
@@ -38,6 +39,7 @@
           <button aria-label="Lista" aria-pressed="false"><i data-icon="list"></i></button>
         </div>
       </div>
+      <div id="themes" class="themes" role="group" aria-label="Filtrar por tema"></div>
       <div id="items"></div>
     </section>
     <footer>

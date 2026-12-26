@@ -7,7 +7,8 @@ const files = [
   'admin/index.html', 'admin/admin.css', 'admin/acesso.js', 'admin/admin.js',
   'catalogo/nuvem.js', 'admin/pedidos.js',
   'pedidos/pedidos.js', 'pedidos/endereco.js', 'pedidos/login.js', 'pedidos/conta.js', 'pedidos/pedidos.css',
-  'catalogo/loja.css', 'catalogo/catalogo.js',
+  'catalogo/loja.css', 'catalogo/catalogo.js', 'catalogo/temas.js',
+  'pedidos/index.html', 'pedidos/historico.js',
   'sacola/sacola.css', 'sacola/sacola.js'
 ]
 for (const name of readdirSync('fotos')) {

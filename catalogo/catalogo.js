@@ -70,10 +70,10 @@ const favorites = new Set(JSON.parse(localStorage.joyaFavorites || '[]'))
 const search = $('input')
 let selected = 0
 let onlyFavorites = false
-const normalize = text => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim()
 
 function render() {
   const query = normalize(search.value)
+  themeFilters(products,selected)
   $('.hero').hidden = Boolean(query) || onlyFavorites
   $('#favorites').setAttribute('aria-pressed',onlyFavorites)
   document.querySelectorAll('nav button').forEach((button,index) =>
@@ -81,7 +81,8 @@ function render() {
   $('h2').textContent = onlyFavorites ? 'Favoritos' : query ? 'Resultados' : selected ? categories[selected] : 'Todos os produtos'
   const filtered = products.filter(p =>
     (!selected || selected === p.category) && (!onlyFavorites || favorites.has(p.id)) &&
-    normalize(p.name + ' ' + p.description + ' ' + categories[p.category]).includes(query))
+    (!selectedTheme || p.themes?.some(name => normalize(name) === selectedTheme)) &&
+    normalize([p.name,p.description,categories[p.category],...p.themes || []].join(' ')).includes(query))
   observer.disconnect()
   $('#items').replaceChildren()
   for (const product of filtered) {
@@ -106,6 +107,7 @@ function render() {
 }
 
 function filter(index, saved = false) {
+  selectedTheme = ''
   selected = index
   onlyFavorites = saved
   search.value = ''
