@@ -36,7 +36,8 @@ function setupStore(current,persist,refresh,orders) {
   function previewPickup() {
     const preview = el('pickupPreview')
     preview.replaceChildren()
-    pickupActions(preview,el('pickupAddress').value.trim())
+    const address = el('pickupAddress').value.trim()
+    pickupActions(preview,address,address === current().delivery?.pickupAddress)
   }
   el('pickupAddress').oninput = previewPickup
   const pages = {

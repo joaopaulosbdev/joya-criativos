@@ -128,7 +128,7 @@ function deliveryForm(customer,checkout,save) {
     const confirm = form.querySelector('.primary')
     confirm.id = 'confirmOrder'
     checkoutHours(confirm)
-    form.oninput = review
+    form.oninput = ({target}) => { if (!['name','phone'].includes(target.name)) review() }
     review()
   } else lines.textContent = 'A Joya usa esses dados para atender e entregar suas encomendas.'
   form.onsubmit = async event => {
