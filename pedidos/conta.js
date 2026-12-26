@@ -144,6 +144,14 @@ function deliveryForm(customer,checkout,save) {
     const choice = shipping()
     area.disabled = area.hidden = choice.method === 'pickup'
     lines.textContent = orderText({...items,...choice})
+    if (choice.pickupAddress) {
+      const maps = document.createElement('a')
+      maps.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(choice.pickupAddress)
+      maps.target = '_blank'
+      maps.rel = 'noopener noreferrer'
+      maps.textContent = 'Abrir no Google Maps'
+      lines.append(maps)
+    }
     if (choice.method === 'pickup' && !choice.pickupAddress) lines.textContent += '\nCombine o endereço de retirada com a Joya.'
   }
   if (checkout) {
