@@ -42,6 +42,7 @@ function showHistory(firebase,user,edit,logout,customer) {
 
 function returnToOrders() {
   history.replaceState(null,'',location.pathname + location.search)
+  syncActiveTab()
   openAccount(false)
 }
 

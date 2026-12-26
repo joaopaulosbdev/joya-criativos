@@ -41,7 +41,13 @@ if (atStore) {
     activeTab(1)
   }
 }
-activeTab(atStore ? mode === 'sale' ? 1 : 0 : 2)
+function syncActiveTab() {
+  if (atStore) activeTab(mode === 'sale' ? 1 : 0)
+  else activeTab(['#editar','#senha'].includes(location.hash) ? 3 : 2)
+}
+syncActiveTab()
+window.addEventListener('hashchange',syncActiveTab)
+window.addEventListener('pageshow',syncActiveTab)
 function closeProfile() {
   profileMenu.hidden = true
   dock.lastElementChild.setAttribute('aria-expanded','false')

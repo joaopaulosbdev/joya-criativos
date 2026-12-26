@@ -9,9 +9,12 @@
   <link rel="stylesheet" href="../pedidos/pedidos.css">
   <script defer src="../pedidos/pedidos.js"></script>
   <script defer src="pedidos.js"></script>
+  <script defer src="../pedidos/retirada.js"></script>
   <script defer src="../catalogo/nuvem.js"></script>
   <script defer src="../catalogo/temas.js"></script>
   <script defer src="cupons.js"></script>
+  <script defer src="../catalogo/horarios.js"></script>
+  <script defer src="horarios.js"></script>
   <script defer src="loja.js"></script>
   <script defer src="admin.js"></script>
   <script defer src="acesso.js"></script>
@@ -86,10 +89,14 @@
     <section hidden id="hours">
       <h2>Horário de atendimento</h2>
       <form class="config"><fieldset>
-        <label>Horário de atendimento<input id="schedule" placeholder="Ex.: segunda a sexta, das 9h às 18h" maxlength="120"></label>
+        <p id="currentHours"></p>
+        <label class="toggle"><input type="checkbox" id="autoHours"> Abrir e fechar automaticamente</label>
+        <p>Horário de Brasília. Fora dos períodos definidos, a vitrine fica disponível para consulta. Sem a programação automática, a loja recebe pedidos o dia todo.</p>
+        <fieldset hidden id="week"></fieldset>
+        <label>Aviso de atendimento (opcional)<input id="schedule" placeholder="Ex.: feriado ou retorno da pausa" maxlength="120"></label>
         <label>Prazo de produção e entrega<input id="leadTime" placeholder="Ex.: 3 a 5 dias úteis" maxlength="120"></label>
         <label class="toggle"><input type="checkbox" id="paused"> Pausar novos pedidos</label>
-        <p>Os horários são informativos. Use a pausa para bloquear novos pedidos até desmarcar esta opção.</p>
+        <p>A pausa bloqueia os pedidos mesmo no horário de atendimento, até você desmarcar esta opção.</p>
         <p role="alert"></p>
         <button class="primary">Salvar horários</button>
         <button type="button" class="discard">Descartar alterações</button>
@@ -100,7 +107,8 @@
       <form class="config"><fieldset>
         <label>Taxa de entrega (R$)<input id="deliveryFee" inputmode="decimal" required></label>
         <p>Cidade Universitária e retirada no local continuam grátis.</p>
-        <label>Endereço de retirada<textarea id="pickupAddress" maxlength="300" rows="3" placeholder="Rua, número, bairro, cidade e referência"></textarea></label>
+        <label>Endereço de retirada<textarea id="pickupAddress" maxlength="300" rows="3" placeholder="Rua, número, bairro, cidade e estado"></textarea></label>
+        <div id="pickupPreview"></div>
         <p role="alert"></p>
         <button class="primary">Salvar entrega</button>
         <button type="button" class="discard">Descartar alterações</button>

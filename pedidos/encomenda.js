@@ -9,6 +9,7 @@ async function placeOrder(firebase,sessionUser,details,summary,shipping) {
   await firestore.runTransaction(db,async tx => {
     const latest = (await tx.get(ref('shop/catalog'))).data()
     if (latest.paused) throw Error('paused')
+    if (!storeHours(latest).open) throw Error('closed')
     const config = latest.delivery ?? defaultDelivery
     const expected = shippingFor(shipping.method,details.address?.district,config)
     if (expected.fee !== shipping.fee || expected.pickupAddress !== shipping.pickupAddress) throw Error('unavailable')

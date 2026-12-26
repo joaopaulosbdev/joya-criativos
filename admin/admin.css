@@ -80,3 +80,17 @@ input[type=datetime-local] {display:block;min-width:0;max-width:100%;min-height:
   .actions {margin-top:auto}
   .config .primary,.config .discard {width:auto;display:inline-flex;padding-inline:22px}
 }
+
+#hours #currentHours {background:#f7eff9;color:#713374;border-radius:12px;font-weight:600;padding:12px;margin-top:0;overflow-wrap:anywhere}
+#week {margin:0 0 18px}
+.day {border-top:1px solid var(--edge);padding:12px 0}
+.day:last-child {border-bottom:1px solid var(--edge)}
+.day .dayMode {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:0}
+.day select {width:135px;margin:0;padding:10px 6px}
+.shift {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.shift label {font-size:13px;color:#685269;margin:10px 0 0}
+.shift input {min-height:44px;appearance:none;display:block;padding:8px}
+.overnight:not(:empty) {display:block;margin-top:8px;font-size:13px;color:var(--purple)}
+@media(min-width:680px){#week {display:grid;grid-template-columns:1fr 1fr;gap:0 26px}}
+
+#pickupPreview:not(:empty) {margin-bottom:18px}

@@ -62,7 +62,7 @@ test('Celular recebe alterações e conserva a edição aberta de outro produto'
   await page.getByLabel('Permitir personalização').check()
   await page.getByText('Salvar produto').click()
   await expect(page.getByRole('alert')).toContainText('outro aparelho')
-  await page.getByLabel('Fechar').click()
+  await page.getByLabel('Fechar',{exact:true}).click()
   await expect(page.getByText('Topo novo')).toBeVisible()
 })
 

@@ -33,19 +33,17 @@ function setupStore(current,persist,refresh,orders) {
     preview()
     el('cover').dispatchEvent(new Event('input',{bubbles:true}))
   }
+  function previewPickup() {
+    const preview = el('pickupPreview')
+    preview.replaceChildren()
+    pickupActions(preview,el('pickupAddress').value.trim())
+  }
+  el('pickupAddress').oninput = previewPickup
   const pages = {
     hours:{
-      keys:['schedule','leadTime','paused'],
-      fill(data) {
-        el('paused').checked = !!data.paused
-        el('schedule').value = data.schedule || ''
-        el('leadTime').value = data.leadTime || ''
-      },
-      save(next) {
-        next.paused = el('paused').checked
-        next.schedule = el('schedule').value.trim()
-        next.leadTime = el('leadTime').value.trim()
-      }
+      keys:['schedule','leadTime','paused','week','autoHours'],
+      fill:loadHours,
+      save:saveHours
     },
     shipping:{
       keys:['delivery'],
@@ -53,6 +51,7 @@ function setupStore(current,persist,refresh,orders) {
         const delivery = data.delivery ?? defaultDelivery
         el('deliveryFee').value = (delivery.fee / 100).toFixed(2).replace('.',',')
         el('pickupAddress').value = delivery.pickupAddress
+        previewPickup()
       },
       save(next) {
         const fee = readPrice(el('deliveryFee'),true)
@@ -135,13 +134,15 @@ function setupStore(current,persist,refresh,orders) {
         el('feedback').textContent = 'Alterações salvas.'
       } catch (error) {
         const messages = {
+          noDay:'Escolha pelo menos um dia de atendimento ou use a pausa manual.',
           conflict:'Houve outra edição. Descarte as alterações para ver a versão atual.',
           groups:'Informe pelo menos uma categoria e evite repetições.',
           used:'Mantenha as categorias dos produtos e escolha a categoria do banner.',
           price:'Informe uma taxa como 5,00 ou 0,00.',
           photo:'Confira se a imagem está em JPEG, PNG ou WebP e tente novamente.'
         }
-        warning.textContent = messages[error.message] || 'Não foi possível salvar. Confira a conexão.'
+        const day = /^day([0-6])$/.exec(error.message)
+        warning.textContent = day ? weekDays[day[1]] + ' · Confira os horários. Evite períodos iguais ou sobrepostos.' : messages[error.message] || 'Não foi possível salvar. Confira a conexão.'
       } finally {
         fields.disabled = false
       }
@@ -149,6 +150,9 @@ function setupStore(current,persist,refresh,orders) {
     return () => { if (!form.dataset.editing) load() }
   })
   return () => {
+    const {paused,week,autoHours,schedule} = current()
+    publishedHours = {paused,week,autoHours,schedule}
+    adminClock()
     loaders.forEach(load => load())
     coupons()
   }

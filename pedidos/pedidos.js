@@ -45,6 +45,7 @@ function orderCard(order, change) {
   badge.textContent = order.status
   badge.dataset.stage = order.status
   card.querySelector('.lines').textContent = orderText(order)
+  if (order.method === 'pickup') pickupActions(card.querySelector('.lines'),order.pickupAddress)
   const destination = order.method === 'pickup' ? [name,phone] : [name,phone,deliveryAddress(address)]
   card.querySelector('.destination').textContent = destination.join('\n')
   const body = card.querySelector('div')

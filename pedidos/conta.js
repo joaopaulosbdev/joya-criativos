@@ -121,23 +121,20 @@ function deliveryForm(customer,checkout,save) {
     area.disabled = area.hidden = choice.method === 'pickup'
     lines.textContent = orderText({...items,...choice})
     if (settings.leadTime) lines.textContent += '\nPrazo: ' + settings.leadTime
-    if (choice.pickupAddress) {
-      const maps = document.createElement('a')
-      maps.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(choice.pickupAddress)
-      maps.target = '_blank'
-      maps.rel = 'noopener noreferrer'
-      maps.textContent = 'Abrir no Google Maps'
-      lines.append(maps)
-    }
+    pickupActions(lines,choice.pickupAddress)
     if (choice.method === 'pickup' && !choice.pickupAddress) lines.textContent += '\nCombine o endereço de retirada com a Joya.'
   }
   if (checkout) {
+    const confirm = form.querySelector('.primary')
+    confirm.id = 'confirmOrder'
+    checkoutHours(confirm)
     form.oninput = review
     review()
   } else lines.textContent = 'A Joya usa esses dados para atender e entregar suas encomendas.'
   form.onsubmit = async event => {
     event.preventDefault()
     const alert = form.querySelector('[role=alert]')
+    if (checkout && !storeHours(settings).open) return checkoutHours(form.querySelector('.primary'))
     const choice = checkout ? shipping() : null
     const address = choice?.method === 'pickup' ? '' : readAddress()
     if (address === null) return
@@ -146,6 +143,7 @@ function deliveryForm(customer,checkout,save) {
       alert.textContent = 'Confira seu nome e telefone com DDD.'
       return
     }
+    form.dataset.saving = 'true'
     for (const field of fields) field.disabled = true
     const close = accountView.querySelector('.bar button')
     close.disabled = true
@@ -157,6 +155,7 @@ function deliveryForm(customer,checkout,save) {
       alert.textContent = error.message === 'singleUse' ? 'Cupom já utilizado por este telefone ou fora da validade.' :
         error.message === 'coupon' ? 'Cupom alterado, desativado ou fora da validade.' :
         error.message === 'paused' ? 'A loja pausou os pedidos.' :
+        error.message === 'closed' ? 'A loja está fechada. Confira o horário de atendimento.' :
         error.message === 'unavailable' ? 'O catálogo mudou. Abra a sacola e revise os itens.' :
         'Não foi possível salvar. Confira a conexão e tente novamente.'
       if (['singleUse','coupon'].includes(error.message)) {
@@ -176,7 +175,11 @@ function deliveryForm(customer,checkout,save) {
       accountView.oncancel = null
       close.disabled = false
       for (const field of fields) field.disabled = false
-      if (checkout) area.disabled = area.hidden
+      delete form.dataset.saving
+      if (checkout) {
+        area.disabled = area.hidden
+        checkoutHours(form.querySelector('.primary'))
+      }
     }
   }
 }
@@ -185,6 +188,12 @@ function receipt(order,guest = false) {
   show('Pedido recebido','<p></p><a class="more" href="pedidos/index.html">Meus pedidos</a>')
   accountView.querySelector('p').textContent = 'Acompanhe o pedido ' + orderNumber(order) + ' em Meus pedidos.'
   accountView.querySelector('.more').before(contact(order))
+  if (order.pickupAddress) {
+    const address = document.createElement('p')
+    address.textContent = 'Endereço de retirada: ' + order.pickupAddress
+    pickupActions(address,order.pickupAddress)
+    accountView.append(address)
+  }
   if (guest) accountView.insertAdjacentHTML('beforeend',`<p>Sem senha, seus pedidos ficam disponíveis apenas neste navegador enquanto você estiver conectado.</p>
     <a class="more" href="pedidos/index.html#senha">Criar senha (opcional)</a>`)
 }

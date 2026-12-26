@@ -1,8 +1,7 @@
 function updateDelivery(config = defaultDelivery) {
   deliverySettings = config
-  const availability = $('#availability')
-  availability.classList.toggle('paused',!!settings.paused)
-  availability.textContent = settings.paused ? ['Pedidos pausados',settings.schedule].filter(Boolean).join(' · ') : 'Recebendo pedidos'
+  refreshHours()
+  renderStoreInfo()
   const fee = modal.querySelector('#deliveryNotice')
   if (fee) fee.textContent = formatPrice(config.fee)
   if (modal.open) {
@@ -49,6 +48,7 @@ function estimate(fromCart = false) {
       !input.value.trim() ? 'Entrega grátis em Cidade Universitária. Demais bairros: ' + formatPrice(config.fee) :
       fee ? 'Entrega: ' + formatPrice(fee) : 'Entrega grátis') +
       '\nPrazo: ' + (settings.leadTime || 'A combinar com a Joya')
+    if (pickup) pickupActions(form.querySelector('.lines'),config.pickupAddress)
   }
   form.oninput = review
   review()
@@ -101,10 +101,6 @@ function enterCoupon() {
 
 $('#estimate').onclick = () => estimate()
 $('#about').onclick = () => {
-  const config = deliverySettings ?? defaultDelivery
-  show('Joya Criativos',`<p>${escapeText($('#availability').textContent)}</p>
-    <strong>Atendimento</strong><p>${escapeText(settings.schedule || 'Consulte pelo WhatsApp')}</p>
-    <strong>Prazo de produção e entrega</strong><p>${escapeText(settings.leadTime || 'A combinar com a Joya')}</p>
-    <strong>Retirada grátis</strong><p>${escapeText(config.pickupAddress || 'Local a combinar com a Joya')}</p>
-    <a class="primary" href="https://wa.me/5582987589003" target="_blank" rel="noopener">Conversar pelo WhatsApp</a>`)
+  show('Joya Criativos','<div id="shopInfo"></div><a class="primary" href="https://wa.me/5582987589003" target="_blank" rel="noopener">Conversar pelo WhatsApp</a>')
+  renderStoreInfo()
 }

@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="catalogo/loja.css">
   <link rel="stylesheet" href="sacola/sacola.css">
   <link rel="stylesheet" href="pedidos/pedidos.css">
+  <script defer src="catalogo/horarios.js"></script>
+  <script defer src="pedidos/retirada.js"></script>
   <script defer src="catalogo/nuvem.js"></script>
   <script defer src="catalogo/temas.js"></script>
   <script defer src="catalogo/catalogo.js"></script>
@@ -20,6 +22,7 @@
   <link rel="stylesheet" href="sacola/compra.css">
   <link rel="stylesheet" href="pedidos/menu.css">
   <script defer src="catalogo/vitrine.js"></script>
+  <script defer src="catalogo/abertura.js"></script>
   <script defer src="sacola/entrega.js"></script>
   <script defer src="pedidos/menu.js"></script>
 </head>
@@ -30,7 +33,7 @@
       <div class="brand"><img src="logo.svg" alt=""></div>
       <h1>Joya Criativos</h1>
       <div class="about">Papelaria criativa <span>·</span> <button id="about">Mais informações <i data-icon="arrow"></i></button></div>
-      <p id="availability">Recebendo pedidos</p>
+      <p id="availability" aria-live="polite">Consultando horário…</p>
     </section>
     <button class="estimate" id="estimate"><i data-icon="pin"></i><span>Calcular taxa e prazo de entrega</span><i data-icon="next"></i></button>
     <nav class="catalogNav" aria-label="Categorias">

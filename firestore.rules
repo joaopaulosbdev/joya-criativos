@@ -98,10 +98,25 @@ service cloud.firestore {
           && c.code is string && c.code.matches('[A-Z0-9]{3,24}') && c.percent is int && c.percent > 0 && c.percent <= 100
           && activeCoupon(c,order.customer.phone);
       }
+      function inPeriod(day, minute) {
+        return (day.open <= minute && minute < day.close)
+          || (day.reopen <= minute && minute < day.until);
+      }
+      function withinWeek(week) {
+        // Monday 00:00 in Brasília. The Unix epoch was Wednesday 21:00 there.
+        let local = (request.time.toMillis() + 248400000) % 604800000;
+        let day = int(local / 86400000);
+        let minute = int((local % 86400000) / 60000);
+        return inPeriod(week[day],minute) || inPeriod(week[(day + 6) % 7],minute + 1440);
+      }
+      function acceptingOrders() {
+        let shop = get(/databases/$(database)/documents/shop/catalog).data;
+        return !shop.get('paused',false) && (!shop.get('autoHours',false) || withinWeek(shop.week));
+      }
       function validOrder(order) {
         return order.keys().hasOnly(['uid','customer','summary','status','createdAt','method','fee','subtotal','pickupAddress','coupon'])
           && order.uid == request.auth.uid && order.createdAt == request.time
-          && get(/databases/$(database)/documents/shop/catalog).data.get('paused',false) == false
+          && acceptingOrders()
           && (!('coupon' in order) || validCoupon(order))
           && order.status == 'Recebido' && validCustomer(order.customer)
           && validShipping(order)

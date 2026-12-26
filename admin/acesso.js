@@ -53,12 +53,15 @@ async function access() {
         const current = (await tx.get(catalog)).data()
         const before = JSON.parse(current.json)
         const data = mergeCatalog(before,next,change)
-        const {delivery = defaultDelivery,coupons = [],...visible} = data
+        const {delivery = defaultDelivery,coupons = [],week,...visible} = data
         syncCoupons(tx,ref,before.coupons || [],coupons)
         visible.products = data.products.filter(p => p.active)
         const version = current.revision + 1
         tx.set(catalog, {revision:version,json:JSON.stringify(data)})
-        tx.set(ref('shop/catalog'), {revision:version,delivery,paused:!!data.paused,json:JSON.stringify(visible)})
+        tx.set(ref('shop/catalog'), {
+          revision:version,delivery,paused:!!data.paused,autoHours:!!data.autoHours,
+          week:data.autoHours ? week : [],json:JSON.stringify(visible)
+        })
         if (change.previous && change.previous !== change.id) {
           tx.delete(ref('images/' + change.previous))
         }

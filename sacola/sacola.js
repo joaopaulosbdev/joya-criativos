@@ -96,8 +96,9 @@ function totals() {
     ${coupon ? '<div>Cupom ' + escapeText(coupon.code) + '<span>−' + formatPrice(reduction) + '</span></div>' : ''}
     <div>${estimateChoice?.method === 'pickup' ? 'Retirada' : 'Taxa de entrega'}<span>${fee === null ? 'A definir' : fee ? formatPrice(fee) : 'Grátis'}</span></div>
     <div><strong>${fee === null ? 'Total sem frete' : 'Total'}</strong><strong>${amountLabel(total)}</strong></div>`
-  finish.disabled = settings.paused || invalid || !!coupon && !subtotal
-  finish.textContent = settings.paused ? 'Pedidos pausados' : invalid ? 'Revise os itens' :
+  const state = storeHours(settings)
+  finish.disabled = !state.open || invalid || !!coupon && !subtotal
+  finish.textContent = !state.open ? state.label : invalid ? 'Revise os itens' :
     coupon && !subtotal ? 'Remova o cupom para continuar' : 'Finalizar pedido'
 }
 function openCart() {

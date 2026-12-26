@@ -160,6 +160,7 @@ else {
       if (!snapshot.exists()) return offline()
       const data = JSON.parse(snapshot.data().json)
       ready = true
+      data.week = snapshot.data().week
       settings = data
       products.splice(0,products.length,...data.products)
       categories.splice(0,categories.length,...data.categories)
