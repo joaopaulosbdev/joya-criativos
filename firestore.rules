@@ -18,6 +18,17 @@ service cloud.firestore {
       allow get: if code.matches('[A-Z0-9]{3,24}');
       allow create, update, delete: if editor();
     }
+    match /couponUses/{campaign}/phones/{phone} {
+      function withNewOrder(id) {
+        let path = /databases/$(database)/documents/orders/$(id);
+        let order = getAfter(path).data;
+        let promo = get(/databases/$(database)/documents/coupons/$(order.coupon.code)).data;
+        return !exists(path) && order.uid == request.auth.uid && order.customer.phone == phone
+          && promo.once == true && promo.id == campaign;
+      }
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['orderId'])
+        && request.resource.data.orderId is string && withNewOrder(request.resource.data.orderId);
+    }
     match /images/{id} {
       allow get: if resource.data.visible == true || editor();
       allow create, update: if editor() && request.resource.data.url.size() < 400000;
@@ -70,11 +81,22 @@ service cloud.firestore {
               && !('pickupAddress' in order)
               && order.fee == (order.customer.address.district.matches('(?i)cidade\\s+universit[áa]ria') ? 0 : config.get('fee',500))));
       }
+      function firstUse(campaign, phone) {
+        let path = /databases/$(database)/documents/couponUses/$(campaign)/phones/$(phone);
+        return !exists(path) && getAfter(path).data.orderId == id;
+      }
+      function activeCoupon(c, phone) {
+        let promo = get(/databases/$(database)/documents/coupons/$(c.code)).data;
+        let now = request.time.toMillis();
+        return promo.percent == c.percent && promo.get('start',0) <= now
+          && (promo.get('end',0) == 0 || now < promo.end)
+          && (promo.get('once',false) == false || firstUse(promo.id,phone));
+      }
       function validCoupon(order) {
         let c = order.coupon;
         return order.subtotal is int && order.subtotal > 0 && c is map && c.keys().hasOnly(['code','percent'])
           && c.code is string && c.code.matches('[A-Z0-9]{3,24}') && c.percent is int && c.percent > 0 && c.percent <= 100
-          && get(/databases/$(database)/documents/coupons/$(c.code)).data.percent == c.percent;
+          && activeCoupon(c,order.customer.phone);
       }
       function validOrder(order) {
         return order.keys().hasOnly(['uid','customer','summary','status','createdAt','method','fee','subtotal','pickupAddress','coupon'])

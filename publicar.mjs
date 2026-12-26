@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { dirname } from 'node:path'
 
 const files = [
-  'admin/loja.js', 'catalogo/vitrine.js', 'pedidos/menu.js', 'sacola/entrega.js', 'pedidos/encomenda.js',
+  'admin/loja.js', 'admin/cupons.js', 'catalogo/vitrine.js', 'pedidos/menu.js', 'sacola/entrega.js', 'pedidos/encomenda.js',
   'catalogo/vitrine.css', 'pedidos/menu.css', 'sacola/compra.css',
   'index.html', 'logo.svg', 'capa.webp', 'atualizacao/versao.js',
   'admin/index.html', 'admin/admin.css', 'admin/acesso.js', 'admin/admin.js',

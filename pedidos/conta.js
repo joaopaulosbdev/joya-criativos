@@ -114,7 +114,7 @@ function deliveryForm(customer,checkout,save) {
   const area = form.querySelector('.address')
   function shipping() {
     const choice = shippingFor(fields.method.value,fields.district.value,deliverySettings ?? defaultDelivery)
-    return {...choice,subtotal:items.subtotal,...(coupon ? {coupon} : {})}
+    return {...choice,subtotal:items.subtotal,...(coupon ? {coupon:{code:coupon.code,percent:coupon.percent}} : {})}
   }
   function review() {
     const choice = shipping()
@@ -154,10 +154,24 @@ function deliveryForm(customer,checkout,save) {
     try {
       await save(details,items?.summary,choice)
     } catch (error) {
-      alert.textContent = error.message === 'coupon' ? 'Cupom alterado ou desativado. Volte à sacola e remova o cupom.' :
+      alert.textContent = error.message === 'singleUse' ? 'Cupom já utilizado por este telefone ou fora da validade.' :
+        error.message === 'coupon' ? 'Cupom alterado, desativado ou fora da validade.' :
         error.message === 'paused' ? 'A loja pausou os pedidos.' :
         error.message === 'unavailable' ? 'O catálogo mudou. Abra a sacola e revise os itens.' :
         'Não foi possível salvar. Confira a conexão e tente novamente.'
+      if (['singleUse','coupon'].includes(error.message)) {
+        const remove = document.createElement('button')
+        remove.type = 'button'
+        remove.className = 'more'
+        remove.textContent = 'Remover cupom e revisar total'
+        remove.onclick = () => {
+          coupon = null
+          updateCart()
+          review()
+          alert.textContent = 'Cupom removido. Confira o total antes de confirmar.'
+        }
+        alert.append(remove)
+      }
     } finally {
       accountView.oncancel = null
       close.disabled = false

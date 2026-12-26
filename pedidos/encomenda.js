@@ -5,6 +5,7 @@ async function placeOrder(firebase,sessionUser,details,summary,shipping) {
   const user = sessionUser || (await api.signInAnonymously(auth)).user
   const profile = ref('customers/' + user.uid)
   const order = firestore.doc(firestore.collection(db,'orders'))
+  let singleUse = false
   await firestore.runTransaction(db,async tx => {
     const latest = (await tx.get(ref('shop/catalog'))).data()
     if (latest.paused) throw Error('paused')
@@ -13,19 +14,22 @@ async function placeOrder(firebase,sessionUser,details,summary,shipping) {
     if (expected.fee !== shipping.fee || expected.pickupAddress !== shipping.pickupAddress) throw Error('unavailable')
     const current = cartSummary(JSON.parse(latest.json).products)
     if (current.summary !== summary || current.subtotal !== shipping.subtotal) throw Error('unavailable')
-    if (shipping.coupon) {
-      const valid = await tx.get(ref('coupons/' + shipping.coupon.code))
-      if (valid.data()?.percent !== shipping.coupon.percent) throw Error('coupon')
-    }
+    const promo = shipping.coupon ? (await tx.get(ref('coupons/' + shipping.coupon.code))).data() : null
+    if (shipping.coupon && (couponIssue(promo) || promo.percent !== shipping.coupon.percent)) throw Error('coupon')
+    singleUse = !!promo?.once
     if (shipping.method === 'pickup') {
       const saved = await tx.get(profile)
       tx.set(profile,{...details,address:saved.data()?.address || ''})
     } else {
       tx.set(profile,details)
     }
+    if (singleUse) tx.set(ref('couponUses/' + promo.id + '/phones/' + details.phone),{orderId:order.id})
     tx.set(order,{
       uid:user.uid,customer:details,summary,...shipping,status:stages[0],createdAt:firestore.serverTimestamp()
     })
+  }).catch(error => {
+    if (singleUse && error.code === 'permission-denied') throw Error('singleUse')
+    throw error
   })
   cart.length = 0
   estimateChoice = null

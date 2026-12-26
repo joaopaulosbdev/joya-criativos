@@ -3,27 +3,34 @@ import {pathToFileURL} from 'node:url'
 
 test.use({channel:'msedge', viewport:{width:360,height:800}})
 
-test('Configura entrega e retirada no celular', async ({page}) => {
+test('Configurações na página preservam os rascunhos de outras seções', async ({page}) => {
   await page.goto(pathToFileURL('admin/index.html').href)
   await page.evaluate(() => window.startEditor({products:[],categories:['Todos','Festa'],featured:1},
     async next => window.saved = next))
-  await page.locator('#settings').click()
+  await expect(page.locator('dialog')).toHaveCount(0)
+  await page.getByRole('button',{name:'Horários'}).click()
+  await page.getByLabel('Pausar novos pedidos').check()
+  await page.locator('#leadTime').fill('2 dias úteis')
+  await page.getByRole('button',{name:'Entrega',exact:true}).click()
   const fee = page.getByLabel('Taxa de entrega')
   await expect(fee).toHaveValue('5,00')
-  await page.getByLabel('Pausar novos pedidos').check()
-  await page.locator('#coupons').fill('JOYA10 10')
-  await page.locator('#leadTime').fill('2 dias úteis')
   for (const value of ['7,50','0,00']) {
     await fee.fill(value)
     await page.getByLabel('Endereço de retirada').fill('Rua das Flores, 10')
-    await page.getByText('Salvar alterações').click()
-    await page.locator('#settings').click()
-    await expect(fee).toHaveValue(value)
+    await page.getByText('Salvar entrega').click()
+    await page.getByRole('button',{name:'Horários'}).click()
     await expect(page.getByLabel('Pausar novos pedidos')).toBeChecked()
-    await expect(page.locator('#coupons')).toHaveValue('JOYA10 10')
     await expect(page.locator('#leadTime')).toHaveValue('2 dias úteis')
+    await page.getByText('Salvar horários').click()
+    await page.getByRole('button',{name:'Entrega',exact:true}).click()
+    await expect(fee).toHaveValue(value)
     await expect(page.getByLabel('Endereço de retirada')).toHaveValue('Rua das Flores, 10')
   }
+  await page.getByRole('button',{name:'Vitrine'}).click()
+  await page.locator('#groups').fill('Festa\nCanecas')
+  await page.getByText('Salvar vitrine').click()
+  expect(await page.evaluate(() => window.saved.categories)).toEqual(['Todos','Festa','Canecas'])
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(360)
 })
 
 test('Celular recebe alterações e conserva a edição aberta de outro produto', async ({page}) => {

@@ -11,6 +11,7 @@
   <script defer src="pedidos.js"></script>
   <script defer src="../catalogo/nuvem.js"></script>
   <script defer src="../catalogo/temas.js"></script>
+  <script defer src="cupons.js"></script>
   <script defer src="loja.js"></script>
   <script defer src="admin.js"></script>
   <script defer src="acesso.js"></script>
@@ -28,67 +29,117 @@
     <button class="primary" id="signin" disabled>Entrar com Google</button>
   </section>
   <p role="status" id="status">Conectando…</p>
-  <div class="tabs" hidden id="tabs">
-    <button aria-pressed="true" id="productsTab">Produtos</button>
-    <button aria-pressed="false" id="ordersTab">Pedidos</button>
-  </div>
-  <section hidden id="orders">
-    <h2>Pedidos</h2>
-    <div class="tools">
-      <input type="search" id="query" placeholder="Cliente, telefone ou pedido" aria-label="Buscar pedido">
-      <select aria-label="Filtrar por status" id="stage"></select>
-    </div>
-    <p id="orderCount" role="status"></p>
-    <div id="results"></div>
-  </section>
-  <section hidden id="editor">
-    <div class="bar"><h2>Produtos</h2><button class="primary" id="new">Novo produto</button></div>
-    <div class="tools">
-      <input type="search" id="find" placeholder="Buscar produto" aria-label="Buscar produto">
-      <button id="settings">Configurações da loja</button>
-    </div>
-    <div id="list"></div>
-  </section>
-</main>
-<dialog id="sheet">
-  <form>
-    <div class="bar"><h2 id="heading"></h2><button type="button" id="close" aria-label="Fechar">×</button></div>
-    <fieldset>
-      <div id="details">
-        <label>Nome do produto<input id="name" maxlength="90" required></label>
-        <label>Categoria<select id="category"></select></label>
-        <label>Temas (opcional, separe por vírgulas)<input id="productThemes" maxlength="240" placeholder="Anime, Séries, Filmes"></label>
-        <div class="themes" id="suggestions"></div>
-        <label>Descrição<textarea id="description" maxlength="500"></textarea></label>
-        <div class="prices">
-          <label>Preço (R$)<input id="price" inputmode="decimal" placeholder="A combinar"></label>
-          <label>Preço promocional (R$)<input id="sale" inputmode="decimal" placeholder="Opcional"></label>
+  <div id="panel" hidden>
+    <nav id="tabs" aria-label="Painel da loja">
+      <button data-page="editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>Produtos</button>
+      <button data-page="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l1 14H3zM8 9V6a4 4 0 0 1 8 0v3M9 14l2 2 4-4"/></svg>Pedidos</button>
+      <button data-page="discounts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zM9 15l6-6M9 9h.1M15 15h.1"/></svg>Cupons</button>
+      <button data-page="hours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg>Horários</button>
+      <button data-page="shipping"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18H2V5h12v13H9M14 9h5l3 5v4h-1M14 18h3M9 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M21 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Entrega</button>
+      <button data-page="windowShop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v10h18V11M2 9l2-6h16l2 6a3 3 0 0 1-5 2 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-5-2M9 21v-6h6v6"/></svg>Vitrine</button>
+    </nav>
+    <p role="status" id="feedback"></p>
+    <section hidden id="orders">
+      <h2>Pedidos</h2>
+      <div class="tools">
+        <input type="search" id="query" placeholder="Cliente, telefone ou pedido" aria-label="Buscar pedido">
+        <select aria-label="Filtrar por status" id="stage"></select>
+      </div>
+      <p id="orderCount" role="status"></p>
+      <div id="results"></div>
+    </section>
+    <section hidden id="editor">
+      <div id="productList">
+        <div class="bar"><h2>Produtos</h2><button class="primary" id="new">Novo produto</button></div>
+        <div class="tools">
+          <input type="search" id="find" placeholder="Buscar produto" aria-label="Buscar produto">
         </div>
-        <label class="toggle"><input type="checkbox" id="active"> Exibir na loja</label>
-        <label class="toggle"><input type="checkbox" id="highlight"> Mostrar nos destaques</label>
-        <label>Selo do produto<select id="badge"><option value="">Sem selo</option><option>Novidade</option><option>Mais pedido</option><option>Pronta entrega</option></select></label>
-        <label class="toggle"><input type="checkbox" id="customizable"> Permitir personalização</label>
+        <div id="list"></div>
       </div>
-      <div id="options" hidden>
-        <label class="toggle"><input type="checkbox" id="paused"> Pausar novos pedidos</label>
-        <label>Horário de atendimento<input id="schedule" placeholder="Dias e horários ou aviso de retorno" maxlength="120"></label>
+      <form id="sheet" hidden>
+        <div class="bar"><h2 id="heading"></h2><button type="button" id="close" aria-label="Fechar">Voltar</button></div>
+        <fieldset>
+          <div id="details">
+            <label>Nome do produto<input id="name" maxlength="90" required></label>
+            <label>Categoria<select id="category"></select></label>
+            <label>Temas (opcional, separe por vírgulas)<input id="productThemes" maxlength="240" placeholder="Anime, Séries, Filmes"></label>
+            <div class="themes" id="suggestions"></div>
+            <label>Descrição<textarea id="description" maxlength="500"></textarea></label>
+            <div class="prices">
+              <label>Preço (R$)<input id="price" inputmode="decimal" placeholder="A combinar"></label>
+              <label>Preço promocional (R$)<input id="sale" inputmode="decimal" placeholder="Opcional"></label>
+            </div>
+            <label class="toggle"><input type="checkbox" id="active"> Exibir na loja</label>
+            <label class="toggle"><input type="checkbox" id="highlight"> Mostrar nos destaques</label>
+            <label>Selo do produto<select id="badge"><option value="">Sem selo</option><option>Novidade</option><option>Mais pedido</option><option>Pronta entrega</option></select></label>
+            <label class="toggle"><input type="checkbox" id="customizable"> Permitir personalização</label>
+          </div>
+          <img hidden id="preview" alt="Prévia">
+          <label class="upload"><span id="photoTitle">Escolher foto</span><input id="photo" type="file" accept="image/*"></label>
+          <button type="button" id="remove">Remover foto</button>
+          <p role="alert" id="error"></p>
+          <button class="primary" id="save">Salvar produto</button>
+          <button hidden id="deleteProduct" formnovalidate>Excluir produto</button>
+        </fieldset>
+      </form>
+    </section>
+    <section hidden id="hours">
+      <h2>Horário de atendimento</h2>
+      <form class="config"><fieldset>
+        <label>Horário de atendimento<input id="schedule" placeholder="Ex.: segunda a sexta, das 9h às 18h" maxlength="120"></label>
         <label>Prazo de produção e entrega<input id="leadTime" placeholder="Ex.: 3 a 5 dias úteis" maxlength="120"></label>
-        <label>Taxa de entrega (R$)<input id="deliveryFee" inputmode="decimal"></label>
-        <small>Cidade Universitária e retirada no local continuam grátis.</small>
+        <label class="toggle"><input type="checkbox" id="paused"> Pausar novos pedidos</label>
+        <p>Os horários são informativos. Use a pausa para bloquear novos pedidos até desmarcar esta opção.</p>
+        <p role="alert"></p>
+        <button class="primary">Salvar horários</button>
+        <button type="button" class="discard">Descartar alterações</button>
+      </fieldset></form>
+    </section>
+    <section hidden id="shipping">
+      <h2>Entrega e retirada</h2>
+      <form class="config"><fieldset>
+        <label>Taxa de entrega (R$)<input id="deliveryFee" inputmode="decimal" required></label>
+        <p>Cidade Universitária e retirada no local continuam grátis.</p>
         <label>Endereço de retirada<textarea id="pickupAddress" maxlength="300" rows="3" placeholder="Rua, número, bairro, cidade e referência"></textarea></label>
-        <label>Cupons de desconto (%)<textarea id="coupons" rows="3" placeholder="JOYA10 10"></textarea></label>
-        <p class="help">Um por linha, com código e percentual de 1 a 100. Exemplo: JOYA10 10. Aplicado sobre produtos com preço, inclusive em promoção. Remova a linha para desativar.</p>
-        <label>Categorias em ordem de exibição, uma por linha<textarea id="groups" rows="7"></textarea></label>
+        <p role="alert"></p>
+        <button class="primary">Salvar entrega</button>
+        <button type="button" class="discard">Descartar alterações</button>
+      </fieldset></form>
+    </section>
+    <section hidden id="windowShop">
+      <h2>Categorias e banner</h2>
+      <form class="config"><fieldset>
+        <label>Categorias em ordem de exibição, uma por linha<textarea id="groups" rows="6" required></textarea></label>
         <label>Categoria do botão do banner<select id="featured"></select></label>
-      </div>
-      <img hidden id="preview" alt="Prévia">
-      <label class="upload"><span id="photoTitle">Escolher foto</span><input id="photo" type="file" accept="image/*"></label>
-      <button type="button" id="remove">Remover foto</button>
-      <p role="alert" id="error"></p>
-      <button class="primary" id="save">Salvar produto</button>
-      <button hidden id="deleteProduct" formnovalidate>Excluir produto</button>
-    </fieldset>
-  </form>
-</dialog>
+        <img hidden id="coverPreview" alt="Prévia do banner">
+        <label>Trocar banner<input id="cover" type="file" accept="image/*"></label>
+        <button type="button" id="resetCover">Restaurar banner original</button>
+        <p role="alert"></p>
+        <button class="primary">Salvar vitrine</button>
+        <button type="button" class="discard">Descartar alterações</button>
+      </fieldset></form>
+    </section>
+    <section hidden id="discounts">
+      <div class="bar"><h2>Cupons</h2><button class="primary" id="newCoupon">Novo cupom</button></div>
+      <form class="config" id="couponForm" hidden><fieldset>
+        <h3>Novo cupom</h3>
+        <div class="couponValues">
+          <label>Código do cupom<input id="code" placeholder="JOYA10" autocomplete="off" maxlength="24" autocapitalize="characters" required></label>
+          <label>Desconto (%)<input id="percent" type="number" inputmode="numeric" min="1" max="100" placeholder="10" required></label>
+        </div>
+        <p>Vale sobre o subtotal dos produtos com preço definido, inclusive em promoção. Não inclui o frete.</p>
+        <label>Início da validade<input id="start" type="datetime-local"></label>
+        <label>Fim da validade<input id="end" type="datetime-local"></label>
+        <p>Horário de Brasília. Deixe o início em branco para ativar agora. Sem data final, o cupom não expira.</p>
+        <label class="toggle"><input type="checkbox" id="once"> Uma vez por usuário</label>
+        <p>Limita a um pedido por telefone com DDD, inclusive para visitantes. Cancelar o pedido não libera outro uso.</p>
+        <p role="alert"></p>
+        <button class="primary">Salvar cupom</button>
+        <button type="button" class="discard">Cancelar</button>
+      </fieldset></form>
+      <div id="couponList"></div>
+    </section>
+  </div>
+</main>
 </body>
 </html>

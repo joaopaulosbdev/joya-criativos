@@ -2,9 +2,6 @@
 #account {font-size:14px;gap:5px}
 @media(max-width:370px){header:has(#account){gap:10px}}
 @media(min-width:720px) and (max-width:940px){header:has(#account){gap:14px}header:has(#account) .search{width:32%}}
-.tabs {display:flex;background:#eee5f1;border-radius:16px;padding:4px;margin:0 0 22px}
-.tabs button {flex:1;border-radius:13px;min-height:44px}
-.tabs [aria-pressed=true] {background:white;box-shadow:0 1px 4px #401f3e1a;color:var(--purple)}
 #orders .tools {margin:16px 0;flex-wrap:wrap}
 #orders .tools>* {flex:1 1 220px}
 #orders select {min-width:0}

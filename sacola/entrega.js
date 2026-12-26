@@ -62,6 +62,13 @@ function estimate(fromCart = false) {
   }
 }
 
+function couponIssue(promo) {
+  if (!promo) return 'Cupom inválido ou desativado.'
+  if (promo.start && Date.now() < promo.start) return 'A validade deste cupom ainda não começou.'
+  if (promo.end && Date.now() >= promo.end) return 'Este cupom já expirou.'
+  return ''
+}
+
 function enterCoupon() {
   show('Cupom de desconto',`<form class="delivery"><label>Código do cupom<input name="code" required maxlength="24" autocapitalize="characters"></label>
     <p role="alert"></p><button class="primary">Aplicar cupom</button></form>`)
@@ -78,9 +85,10 @@ function enterCoupon() {
       if (!cartSummary().subtotal) return warning.textContent = 'O cupom só pode ser usado quando todos os itens têm preço definido.'
       const {ref,firestore} = await connection
       const doc = await firestore.getDocFromServer(ref('coupons/' + code))
-      if (!doc.exists()) return warning.textContent = 'Cupom inválido ou desativado.'
+      const issue = couponIssue(doc.data())
+      if (issue) return warning.textContent = issue
       if (!form.isConnected || !modal.open) return
-      coupon = {code,percent:doc.data().percent}
+      coupon = {code,percent:doc.data().percent,once:!!doc.data().once}
       updateCart()
       openCart()
     } catch {

@@ -42,8 +42,6 @@ async function access() {
     closeOrders()
     document.querySelector('#logout').hidden = !user
     document.querySelector('#login').hidden = Boolean(user)
-    document.querySelector('#editor').hidden = true
-    document.querySelector('#sheet').close()
     status.textContent = ''
     if (!user) return
     status.textContent = 'Verificando acesso…'
@@ -84,14 +82,12 @@ async function access() {
       revision = data.revision
       latest = JSON.parse(data.json)
       if (refresh) return refresh(latest)
-      setupOrders({ref,db,firestore})
+      const orders = setupOrders({ref,db,firestore})
       status.textContent = ''
-      refresh = startEditor(latest,persist)
+      refresh = startEditor(latest,persist,orders)
     }, error => {
       if (auth.currentUser !== user) return
       closeOrders()
-      document.querySelector('#editor').hidden = true
-      document.querySelector('#sheet').close()
       status.textContent = error.code === 'permission-denied'
         ? 'Conta sem acesso. Saia e escolha uma conta autorizada.'
         : 'Falha ao carregar o catálogo. Confira a conexão e recarregue.'

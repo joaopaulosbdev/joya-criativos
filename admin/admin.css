@@ -16,23 +16,67 @@ header {flex-wrap:nowrap}
 #list small {margin-top:6px;letter-spacing:0;text-transform:none;font-weight:400;font-size:14px}
 #list img {width:58px;height:58px;object-fit:cover;border-radius:12px}
 #list p {padding:12px}
-body:has(dialog[open]) {overflow:hidden}
-dialog {color:inherit;width:min(100%,520px);max-width:100%;border:0;border-radius:24px;padding:22px;max-height:94dvh}
-dialog::backdrop {background:#27112780}
 fieldset {border:none;margin:0;padding:0;min-width:0}
 label {display:block;margin-bottom:16px;font-weight:600;font-size:14px}
 input,select,textarea {font:400 16px "Segoe UI",sans-serif;color:inherit;border:1px solid #dbcede;border-radius:12px;width:100%;padding:11px;background:white;margin-top:5px}
 textarea {resize:vertical}
 .toggle {display:flex;align-items:center;gap:10px;min-height:44px;margin:0;cursor:pointer}
-input[type=checkbox] {width:20px;height:20px;accent-color:var(--purple)}
+input[type=checkbox] {flex:none;width:20px;height:20px;accent-color:var(--purple);cursor:pointer}
+.config input[type=checkbox] {appearance:none;background:#8b8190;border:none;border-radius:24px;padding:3px;width:44px;height:26px;margin:0}
+.config input[type=checkbox]:checked {background:var(--purple)}
+.config input[type=checkbox]:before {display:block;content:"";border-radius:50%;background:white;width:20px;height:20px}
+.config input[type=checkbox]:checked:before {transform:translateX(18px)}
+@media(forced-colors:active){.config input[type=checkbox]{appearance:auto}.config input[type=checkbox]:before {display:none}}
 .prices {align-items:end}
 .prices label {flex:1;min-width:0}
 #preview {max-width:100%;height:128px;border-radius:12px;object-fit:contain;margin-bottom:10px}
 #save {width:100%;height:48px}
-#close {font-size:26px;width:40px}
 button:disabled {opacity:.6}
-@media(max-width:600px){dialog{margin:auto auto 0;border-radius:22px 22px 0 0}}
 
-#options .help {font-size:13px;color:#675369;line-height:1.45;margin:-10px 0 20px}
-#options small {letter-spacing:0;text-transform:none;font-size:13px;margin:-6px 0 18px}
 #suggestions:not(:empty) {flex-wrap:wrap;max-height:126px}
+
+main {padding-bottom:48px}
+#status:empty,#feedback:empty,[role=alert]:empty {display:none}
+#tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 24px}
+#tabs button {min-height:66px;flex-direction:column;gap:6px;border-radius:15px;background:#fff;border:1px solid var(--edge);font-size:13px}
+#tabs svg {color:var(--purple)}
+#tabs [aria-pressed=true] {background:var(--purple);color:white;border-color:var(--purple)}
+#tabs [aria-pressed=true] svg {color:white}
+#tabs button:hover {border-color:var(--purple)}
+#feedback {color:#266450;background:#e5f5ed;padding:12px 16px;border-radius:12px}
+#panel>section {scroll-margin-top:14px}
+#panel h2 {font-size:22px}
+#panel .primary {min-height:44px}
+#panel button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible {outline:2px solid var(--purple);outline-offset:2px}
+#sheet,.config,.coupon {border-radius:18px;background:white;border:1px solid var(--edge);padding:16px;margin:12px 0}
+#sheet,#couponForm {scroll-margin-top:12px}
+#sheet .bar,#couponForm h3 {margin:0 0 18px}
+#close,#resetCover,.discard,.actions button {color:var(--purple);min-height:44px;font-size:14px}
+#resetCover {margin:-10px 0 12px}
+.config p,.coupon p,#couponList>p {margin:8px 0 14px;font-size:14px;line-height:1.5;color:#69586d;white-space:pre-line}
+.config label+p:not([role=alert]),.config .couponValues+p {margin-top:-6px}
+.config [role=alert] {color:#982544}
+.config .primary,.config .discard {width:100%}
+.config .primary {margin-top:10px}
+.config:not([data-editing]) .discard {display:none}
+.config .discard {margin-top:6px}
+#coverPreview {width:100%;max-height:200px;object-fit:contain;border-radius:14px;margin:0 0 14px;background:#f7f1fb}
+.couponValues {display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:12px}
+#code {text-transform:uppercase}
+input[type=datetime-local] {display:block;min-width:0;max-width:100%;min-height:46px;appearance:none}
+.couponTitle,.actions {display:flex;justify-content:space-between;align-items:center;gap:12px}
+.couponTitle strong {font-size:17px;overflow-wrap:anywhere}
+.couponTitle span {padding:6px 10px;border-radius:20px;color:#21664d;background:#e4f6eb;font-size:12px;font-weight:700}
+.couponTitle [data-state=Agendado] {color:#60407a;background:#f2e6fa}
+.couponTitle [data-state=Encerrado] {color:#6d636d;background:#f1eff1}
+.actions {border-top:1px solid var(--edge);margin-bottom:-8px}
+.actions button:last-child {color:#ac2447}
+@media(min-width:680px) {
+  #tabs {grid-template-columns:repeat(6,minmax(0,1fr))}
+  #tabs button {min-height:76px;font-size:14px}
+  #sheet,.config,.coupon {padding:22px}
+  #couponList {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .coupon {display:flex;flex-direction:column;margin:0}
+  .actions {margin-top:auto}
+  .config .primary,.config .discard {width:auto;display:inline-flex;padding-inline:22px}
+}

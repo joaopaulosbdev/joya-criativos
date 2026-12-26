@@ -114,6 +114,7 @@ function openCart() {
     <section id="cartItems"></section><button class="more">Adicionar mais itens</button>
     <h3>Peça também</h3><div id="suggestions" class="rail"></div></div>
     <div class="checkout"><div id="totals" aria-live="polite"></div>
+    ${coupon?.once ? '<small>Um uso por telefone, validado ao confirmar</small>' : ''}
     <button id="deal">${coupon ? 'Remover cupom ' + escapeText(coupon.code) : 'Tem um cupom?'} ${icon('next')}</button>
     <button class="primary" id="finish">Finalizar pedido</button></div>`,'basket')
   $('dialog .estimate').onclick = () => estimate(true)

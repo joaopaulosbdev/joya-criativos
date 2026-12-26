@@ -2,10 +2,13 @@ let stopOrders
 
 function closeOrders() {
   stopOrders?.()
-  el('tabs').hidden = el('orders').hidden = true
+  el('panel').hidden = true
+  for (const form of el('panel').querySelectorAll('form')) form.reset()
+  el('couponList').replaceChildren()
+  el('list').replaceChildren()
+  el('feedback').textContent = ''
   el('query').value = ''
   el('results').replaceChildren()
-  el('ordersTab').onclick = el('productsTab').onclick = null
   el('query').oninput = el('stage').onchange = null
 }
 
@@ -13,7 +16,6 @@ function setupOrders(firebase) {
   const {db,firestore,ref} = firebase
   const filter = el('stage')
   filter.replaceChildren(new Option('Todos os status',''), ...stages.map(stage => new Option(stage,stage)))
-  el('tabs').hidden = false
   let rows = []
   async function change(order,status) {
     try {
@@ -23,9 +25,9 @@ function setupOrders(firebase) {
         if (snapshot.data().status !== order.status) throw Error('conflict')
         tx.update(target,{status,updatedAt:firestore.serverTimestamp()})
       })
-      el('status').textContent = 'Pedido ' + orderNumber(order) + ' atualizado para “' + status + '”.'
+      el('feedback').textContent = 'Pedido ' + orderNumber(order) + ' atualizado para “' + status + '”.'
     } catch {
-      el('status').textContent = 'Não foi possível atualizar. Confira o status atual e a conexão.'
+      el('feedback').textContent = 'Não foi possível atualizar. Confira o status atual e a conexão.'
     }
   }
   function display() {
@@ -44,12 +46,7 @@ function setupOrders(firebase) {
     el('orderCount').textContent = matches.length ? matches.length + (matches.length === 1 ? ' pedido' : ' pedidos') : 'Nenhum pedido encontrado.'
   }
   el('query').oninput = filter.onchange = display
-  function switchTab(orders) {
-    el('status').textContent = ''
-    el('productsTab').setAttribute('aria-pressed',!orders)
-    el('ordersTab').setAttribute('aria-pressed',orders)
-    el('editor').hidden = orders
-    el('orders').hidden = !orders
+  return orders => {
     stopOrders?.()
     if (!orders) return
     el('orderCount').textContent = 'Carregando pedidos…'
@@ -58,7 +55,4 @@ function setupOrders(firebase) {
       display()
     },() => el('orderCount').textContent = 'Erro ao consultar pedidos. Abra a aba novamente.')
   }
-  el('productsTab').onclick = () => switchTab(false)
-  el('ordersTab').onclick = () => switchTab(true)
-  switchTab(false)
 }
