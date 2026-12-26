@@ -11,6 +11,7 @@
   <script defer src="pedidos.js"></script>
   <script defer src="../catalogo/nuvem.js"></script>
   <script defer src="../catalogo/temas.js"></script>
+  <script defer src="loja.js"></script>
   <script defer src="admin.js"></script>
   <script defer src="acesso.js"></script>
 </head>
@@ -64,12 +65,19 @@
           <label>Preço promocional (R$)<input id="sale" inputmode="decimal" placeholder="Opcional"></label>
         </div>
         <label class="toggle"><input type="checkbox" id="active"> Exibir na loja</label>
+        <label class="toggle"><input type="checkbox" id="highlight"> Mostrar nos destaques</label>
+        <label>Selo do produto<select id="badge"><option value="">Sem selo</option><option>Novidade</option><option>Mais pedido</option><option>Pronta entrega</option></select></label>
         <label class="toggle"><input type="checkbox" id="customizable"> Permitir personalização</label>
       </div>
       <div id="options" hidden>
+        <label class="toggle"><input type="checkbox" id="paused"> Pausar novos pedidos</label>
+        <label>Horário de atendimento<input id="schedule" placeholder="Dias e horários ou aviso de retorno" maxlength="120"></label>
+        <label>Prazo de produção e entrega<input id="leadTime" placeholder="Ex.: 3 a 5 dias úteis" maxlength="120"></label>
         <label>Taxa de entrega (R$)<input id="deliveryFee" inputmode="decimal"></label>
         <small>Cidade Universitária e retirada no local continuam grátis.</small>
         <label>Endereço de retirada<textarea id="pickupAddress" maxlength="300" rows="3" placeholder="Rua, número, bairro, cidade e referência"></textarea></label>
+        <label>Cupons de desconto (%)<textarea id="coupons" rows="3" placeholder="JOYA10 10"></textarea></label>
+        <p class="help">Um por linha, com código e percentual de 1 a 100. Exemplo: JOYA10 10. Aplicado sobre produtos com preço, inclusive em promoção. Remova a linha para desativar.</p>
         <label>Categorias em ordem de exibição, uma por linha<textarea id="groups" rows="7"></textarea></label>
         <label>Categoria do botão do banner<select id="featured"></select></label>
       </div>

@@ -12,6 +12,8 @@ const products = [
 ].map(([id, category, name, description]) => ({id, category, name, description}))
 
 const paths = {
+  pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  down:'M6 9l6 6 6-6',next:'M9 6l6 6-6 6',back:'M15 6l-6 6 6 6',
   user:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21v-2a8 6 0 0 1 16 0v2',
   bag:'M4 7h16l1 14H3z M8 9V6a4 4 0 0 1 8 0v3',
   heart:'M12 21 3.6 12C-2 5 6 0 12 6c6-6 14 0 8.4 6Z',
@@ -64,102 +66,4 @@ function loadPhoto(parent,product) {
   img.style.opacity = 0
   img.onload = () => img.style.opacity = 1
   observer.observe(img)
-}
-
-const favorites = new Set(JSON.parse(localStorage.joyaFavorites || '[]'))
-const search = $('input')
-let selected = 0
-let onlyFavorites = false
-
-function render() {
-  const query = normalize(search.value)
-  themeFilters(products,selected)
-  $('.hero').hidden = Boolean(query) || onlyFavorites
-  $('#favorites').setAttribute('aria-pressed',onlyFavorites)
-  document.querySelectorAll('nav button').forEach((button,index) =>
-    button.setAttribute('aria-pressed',index === selected && !onlyFavorites))
-  $('h2').textContent = onlyFavorites ? 'Favoritos' : query ? 'Resultados' : selected ? categories[selected] : 'Todos os produtos'
-  const filtered = products.filter(p =>
-    (!selected || selected === p.category) && (!onlyFavorites || favorites.has(p.id)) &&
-    (!selectedTheme || p.themes?.some(name => normalize(name) === selectedTheme)) &&
-    normalize([p.name,p.description,categories[p.category],...p.themes || []].join(' ')).includes(query))
-  observer.disconnect()
-  $('#items').replaceChildren()
-  for (const product of filtered) {
-    const card = document.createElement('article')
-    card.innerHTML = `<button class="open">${photo(product)}
-      <span class="info"><strong>${escapeText(product.name)}</strong><span>${escapeText(product.description)}</span>
-      ${prices(product)}
-      <b>${product.customizable === false ? 'Adicionar' : 'Personalizar'} ${icon('plus')}</b></span></button>
-      <button class="like" aria-label="Favoritar ${escapeText(product.name)}" aria-pressed="${favorites.has(product.id)}">${icon('heart')}</button>`
-    loadPhoto(card,product)
-    card.querySelector('.open').onclick = () => customize(product)
-    card.querySelector('.like').onclick = () => {
-      if (!favorites.delete(product.id)) favorites.add(product.id)
-      localStorage.joyaFavorites = JSON.stringify([...favorites])
-      render()
-    }
-    $('#items').append(card)
-  }
-  if (!filtered.length) {
-    $('#items').innerHTML = '<p>' + (onlyFavorites ? 'Você ainda não salvou favoritos.' : 'Nenhum produto encontrado.') + '</p>'
-  }
-}
-
-function filter(index, saved = false) {
-  selectedTheme = ''
-  selected = index
-  onlyFavorites = saved
-  search.value = ''
-  render()
-}
-let featured = 2
-function navigation() {
-  $('nav').replaceChildren()
-  categories.forEach((name,index) => {
-    const button = document.createElement('button')
-    button.innerHTML = icon(icons[index] || 'gift') + escapeText(name)
-    button.onclick = () => filter(index)
-    $('nav').append(button)
-  })
-}
-$('#favorites').onclick = () => filter(0,!onlyFavorites)
-$('#kits').onclick = () => {
-  filter(featured)
-  $('nav').children[featured].scrollIntoView({block:'start',inline:'center',behavior:'smooth'})
-}
-search.oninput = () => {
-  selected = 0
-  onlyFavorites = false
-  render()
-}
-document.querySelectorAll('.switch button').forEach((button,index,buttons) => {
-  button.onclick = () => {
-    $('#items').classList.toggle('rows',index === 1)
-    buttons.forEach(el => el.setAttribute('aria-pressed',el === button))
-  }
-})
-navigation()
-if (!connection) render()
-else {
-  $('#items').textContent = 'Carregando produtos…'
-  const offline = () => { $('#items').textContent = 'Catálogo indisponível. Recarregue a página.' }
-  connection.then(({ref,firestore}) => {
-    firestore.onSnapshot(ref('shop/catalog'), snapshot => {
-      if (!snapshot.exists()) return offline()
-      const data = JSON.parse(snapshot.data().json)
-      updateDelivery(snapshot.data().delivery)
-      selected = Math.max(0,data.categories.indexOf(categories[selected]))
-      products.splice(0,products.length,...data.products)
-      categories.splice(0,categories.length,...data.categories)
-      featured = data.featured
-      $('#kits').innerHTML = 'Ver ' + escapeText(categories[featured].toLowerCase()) + icon('arrow')
-      $('.hero').style.removeProperty('--banner')
-      if (data.banner) getPhoto(data.banner).then(url => {
-        $('.hero').style.setProperty('--banner', 'url("' + url + '")')
-      }).catch(() => {})
-      navigation()
-      render()
-    },offline)
-  }).catch(offline)
 }

@@ -53,12 +53,14 @@ async function access() {
     async function persist(next,change) {
       const saved = await firestore.runTransaction(db, async tx => {
         const current = (await tx.get(catalog)).data()
-        const data = mergeCatalog(JSON.parse(current.json),next,change)
-        const {delivery = defaultDelivery,...visible} = data
+        const before = JSON.parse(current.json)
+        const data = mergeCatalog(before,next,change)
+        const {delivery = defaultDelivery,coupons = [],...visible} = data
+        syncCoupons(tx,ref,before.coupons || [],coupons)
         visible.products = data.products.filter(p => p.active)
         const version = current.revision + 1
         tx.set(catalog, {revision:version,json:JSON.stringify(data)})
-        tx.set(ref('shop/catalog'), {revision:version,delivery,json:JSON.stringify(visible)})
+        tx.set(ref('shop/catalog'), {revision:version,delivery,paused:!!data.paused,json:JSON.stringify(visible)})
         if (change.previous && change.previous !== change.id) {
           tx.delete(ref('images/' + change.previous))
         }

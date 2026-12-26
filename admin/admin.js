@@ -77,10 +77,8 @@ function startEditor(data, persist) {
     el('options').hidden = !options
     el('name').required = !options
     el('heading').textContent = options ? 'Configurações da loja' : product ? 'Editar produto' : 'Novo produto'
-    const delivery = data.delivery ?? defaultDelivery
-    el('deliveryFee').value = (delivery.fee / 100).toFixed(2).replace('.',',')
+    loadStoreOptions(data,product)
     el('deliveryFee').required = options
-    el('pickupAddress').value = delivery.pickupAddress
     el('save').textContent = options ? 'Salvar alterações' : 'Salvar produto'
     el('deleteProduct').hidden = !product
     el('photoTitle').textContent = options ? 'Trocar banner' : 'Escolher foto'
@@ -143,6 +141,7 @@ function startEditor(data, persist) {
       if (deleting) {
         next.products.splice(base.products.indexOf(current),1)
       } else if (settings) {
+        saveStoreOptions(next)
         const fee = readPrice(el('deliveryFee'),true)
         if (fee == null) throw Error('price')
         next.delivery = {fee,pickupAddress:el('pickupAddress').value.trim()}
@@ -162,6 +161,7 @@ function startEditor(data, persist) {
         if (!name) throw Error('name')
         visible = el('active').checked
         const product = {id:current?.id || crypto.randomUUID(),name,description:el('description').value.trim(),
+          highlight:el('highlight').checked,badge:el('badge').value,
           themes:uniqueThemes(el('productThemes').value.split(',')),
           category:Number(el('category').value),price,sale,image,active:visible,customizable:el('customizable').checked}
         productId = product.id
@@ -177,6 +177,7 @@ function startEditor(data, persist) {
       el('status').textContent = deleting ? 'Produto excluído.' : 'Alterações salvas.'
     } catch (error) {
       const messages = {
+        coupons:'Use até 40 códigos diferentes de 3 a 24 letras ou números, com um percentual inteiro de 1 a 100.',
         name:'Informe o nome.', price:'Use valores positivos como 29,90.',
         sale:'Informe um preço normal maior que o promocional.',
         groups:'Inclua categorias sem repetições.', used:'Mantenha as categorias usadas por produtos ou pelo banner.',

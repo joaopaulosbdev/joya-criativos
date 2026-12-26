@@ -38,23 +38,3 @@ function editThemes(product,products) {
   category.onchange = input.oninput = suggest
   suggest()
 }
-
-let selectedTheme = ''
-function themeFilters(products,category) {
-  const group = document.querySelector('#themes')
-  const themes = category ? categoryThemes(products,category) : []
-  if (!themes.some(name => normalize(name) === selectedTheme)) selectedTheme = ''
-  group.replaceChildren()
-  if (!themes.length) return
-  for (const name of ['',...themes]) {
-    const button = document.createElement('button')
-    button.textContent = name || 'Todos os temas'
-    button.setAttribute('aria-pressed',normalize(name) === selectedTheme)
-    button.onclick = () => {
-      selectedTheme = normalize(name)
-      render()
-      group.querySelector('[aria-pressed=true]').focus({preventScroll:true})
-    }
-    group.append(button)
-  }
-}

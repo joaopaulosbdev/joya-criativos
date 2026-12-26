@@ -3,7 +3,6 @@ const accountView = historyPage || document.querySelector('dialog')
 const session = connection && Promise.all([connection,import(sdk+'firebase-auth.js')]).then(async ([firebase,api]) => {
   const auth = api.getAuth(firebase.instance)
   await auth.authStateReady()
-  if (auth.currentUser?.isAnonymous) await api.signOut(auth)
   let uid = auth.currentUser?.uid
   api.onAuthStateChanged(auth,user => {
     if (uid && uid !== user?.uid) {
@@ -35,51 +34,33 @@ async function openAccount(checkout) {
   const holder = accountView.querySelector('p')
   const firebase = await session
   if ((!historyPage && !accountView.open) || !holder.isConnected) return
-  if (!firebase?.auth.currentUser || firebase.auth.currentUser.isAnonymous) {
+  if (!firebase?.auth.currentUser) {
+    if (checkout) return guestCheckout(firebase)
     return phoneLogin(async (details,password,register) => {
       await authenticate(firebase,details,password,register)
       if (historyPage || accountView.open) openAccount(checkout)
     })
   }
-  const {auth,api,ref,firestore,db} = firebase
+  const {auth,ref,firestore} = firebase
   const user = auth.currentUser
   const profile = ref('customers/'+user.uid)
   try {
     const snapshot = await firestore.getDocFromServer(profile)
     if (!holder.isConnected || (!historyPage && !accountView.open) || user !== auth.currentUser) return
-    const customer = snapshot.data() || {phone:user.email.split('@')[0]}
+    if (user.isAnonymous && checkout && !snapshot.exists()) return guestCheckout(firebase)
+    const customer = snapshot.data() || {phone:user.email?.split('@')[0] || ''}
     function logout() {
-      api.signOut(auth)
+      leaveAccount(firebase)
     }
     function edit() {
       stopHistory()
-      const order = firestore.doc(firestore.collection(db,'orders'))
       deliveryForm(customer,checkout,async (details,summary,shipping) => {
         if (user !== auth.currentUser) throw Error('session')
         if (checkout) {
-          await firestore.runTransaction(db,async tx => {
-            const latest = await tx.get(ref('shop/catalog'))
-            const catalog = JSON.parse(latest.data().json).products
-            const config = latest.data().delivery ?? defaultDelivery
-            const expected = shippingFor(shipping.method,details.address?.district,config)
-            if (expected.fee !== shipping.fee || expected.pickupAddress !== shipping.pickupAddress) throw Error('unavailable')
-            if (cartSummary(catalog).summary !== summary) throw Error('unavailable')
-            if (shipping.method === 'pickup') {
-              const saved = await tx.get(profile)
-              tx.set(profile,{...details,address:saved.data()?.address || ''})
-            } else {
-              tx.set(profile,details)
-            }
-            tx.set(order,{
-              uid:user.uid,customer:details,summary,...shipping,status:stages[0],createdAt:firestore.serverTimestamp()
-            })
-          })
-          cart.length = 0
-          updateCart()
-          if (user === auth.currentUser) receipt({id:order.id,summary,...shipping})
+          await placeOrder(firebase,user,details,summary,shipping)
         } else {
           await firestore.setDoc(profile,details)
-          if (user === auth.currentUser) openAccount(false)
+          if (user === auth.currentUser) returnToOrders()
         }
       })
       const signout = document.createElement('button')
@@ -90,7 +71,7 @@ async function openAccount(checkout) {
       signout.type = 'button'
     }
     if (checkout || !customer.name) return edit()
-    showHistory(firebase,user,edit,logout)
+    showHistory(firebase,user,edit,logout,customer)
   } catch {
     if (holder.isConnected) holder.textContent = 'Confira sua conexão e tente novamente.'
   }
@@ -114,7 +95,7 @@ function deliveryForm(customer,checkout,save) {
   }
   show(checkout ? 'Finalizar pedido' : 'Meu cadastro',`<form class="delivery">
     <label>Nome completo<input name="name" autocomplete="name" required maxlength="100"></label>
-    <label>Telefone com DDD<input name="phone" type="tel" readonly></label>
+    <label>Telefone com DDD<input name="phone" type="tel" autocomplete="tel" maxlength="20" required ${customer.phone ? 'readonly' : ''}></label>
     ${checkout ? `<fieldset class="method">
       <legend>Como quer receber?</legend>
       <label><input type="radio" name="method" value="delivery" checked>Entrega</label>
@@ -128,16 +109,18 @@ function deliveryForm(customer,checkout,save) {
   const fields = form.elements
   for (const key of ['name','phone']) fields.namedItem(key).value = customer[key] || ''
   const readAddress = addressFields(form,customer.address,checkout)
+  if (checkout && estimateChoice?.method === 'pickup') fields.method.value = 'pickup'
   const lines = form.querySelector('.lines')
   const area = form.querySelector('.address')
   function shipping() {
     const choice = shippingFor(fields.method.value,fields.district.value,deliverySettings ?? defaultDelivery)
-    return {...choice,subtotal:items.subtotal}
+    return {...choice,subtotal:items.subtotal,...(coupon ? {coupon} : {})}
   }
   function review() {
     const choice = shipping()
     area.disabled = area.hidden = choice.method === 'pickup'
     lines.textContent = orderText({...items,...choice})
+    if (settings.leadTime) lines.textContent += '\nPrazo: ' + settings.leadTime
     if (choice.pickupAddress) {
       const maps = document.createElement('a')
       maps.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(choice.pickupAddress)
@@ -171,7 +154,9 @@ function deliveryForm(customer,checkout,save) {
     try {
       await save(details,items?.summary,choice)
     } catch (error) {
-      alert.textContent = error.message === 'unavailable' ? 'O catálogo mudou. Abra a sacola e revise os itens.' :
+      alert.textContent = error.message === 'coupon' ? 'Cupom alterado ou desativado. Volte à sacola e remova o cupom.' :
+        error.message === 'paused' ? 'A loja pausou os pedidos.' :
+        error.message === 'unavailable' ? 'O catálogo mudou. Abra a sacola e revise os itens.' :
         'Não foi possível salvar. Confira a conexão e tente novamente.'
     } finally {
       accountView.oncancel = null
@@ -182,8 +167,10 @@ function deliveryForm(customer,checkout,save) {
   }
 }
 
-function receipt(order) {
+function receipt(order,guest = false) {
   show('Pedido recebido','<p></p><a class="more" href="pedidos/index.html">Meus pedidos</a>')
   accountView.querySelector('p').textContent = 'Acompanhe o pedido ' + orderNumber(order) + ' em Meus pedidos.'
   accountView.querySelector('.more').before(contact(order))
+  if (guest) accountView.insertAdjacentHTML('beforeend',`<p>Sem senha, seus pedidos ficam disponíveis apenas neste navegador enquanto você estiver conectado.</p>
+    <a class="more" href="pedidos/index.html#senha">Criar senha (opcional)</a>`)
 }

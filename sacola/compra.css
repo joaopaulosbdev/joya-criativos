@@ -1,0 +1,63 @@
+body:has(#viewCart:not([hidden])) {padding-bottom:calc(var(--dock) + 70px)}
+#viewCart {position:fixed;z-index:5;bottom:var(--dock);width:min(100%,680px);left:50%;transform:translateX(-50%);background:var(--purple);color:white;display:grid;grid-template-columns:1fr auto 1fr;min-height:54px;font-size:15px;padding:0 16px}
+#viewCart span {position:relative;justify-self:start}
+#viewCart b {font-size:11px;position:absolute;left:14px;top:10px;min-width:18px;border-radius:12px;background:white;color:var(--purple);padding:2px}
+#viewCart strong {justify-self:end;font-size:13px}
+dialog {max-width:100%;padding:20px}
+dialog>.bar button {width:40px;height:40px;border-radius:50%;background:#f7f2f8;flex:none}
+dialog>.bar {gap:12px}
+dialog input:not([type=radio]) {background:white}
+dialog .bar:first-child {margin-bottom:12px}
+dialog .primary {font-size:15px}
+dialog.detail,dialog.basket {padding:0;width:min(100%,520px);height:100dvh;max-height:100dvh;border-radius:0}
+dialog:is(.detail,.basket)[open] {display:flex;flex-direction:column}
+dialog.detail .photo {order:-1;flex:1 0 auto;min-height:min(240px,48vh);max-height:56vh;border-radius:0}
+dialog.detail .photo svg {width:76px;height:76px}
+dialog.detail .photo:not(:has(img)) {max-height:40vh}
+.detail>.bar button {position:absolute;top:14px;right:14px;background:white;box-shadow:0 2px 12px #38183822;z-index:1}
+.detail>.bar h2 {font-size:23px}
+.detail>.bar {position:static}
+.detail .description {line-height:1.45}
+dialog.detail .photo img {background:#f8f5f9}
+.detail>.bar {margin:0;padding:18px 18px 0}
+.detail .description {padding:0 18px 8px}
+.detail .description p {margin-top:4px;white-space:pre-wrap}
+.detail .description label {display:block;margin-top:20px}
+.detail .action,.checkout {position:sticky;bottom:0;z-index:1;padding:12px 14px max(12px,env(safe-area-inset-bottom));background:white;border-top:1px solid var(--edge);margin-top:auto}
+.detail .action {display:flex;align-items:center;gap:12px}
+.detail .primary {padding:10px;font-size:14px;flex-wrap:wrap;gap:4px;line-height:1.2;border-radius:14px}
+.detail .primary b:not(:empty) {width:100%;font-size:13px;font-weight:400}
+.quantity {background:#f7f3f8;gap:6px;border-radius:12px}
+.quantity button {background:none;color:var(--purple)}
+.quantity svg {width:18px}
+.basket>.bar {margin:0!important;padding:12px 16px;border-bottom:1px solid var(--edge)}
+.cartBody {padding:16px;background:#faf9fb;flex:1;overflow-y:auto}
+.cartBody .bar {margin-bottom:6px}
+.cartBody>p {font-size:13px;margin:8px 2px 14px}
+.cartBody .bar button,.lineTools button {color:var(--purple);font-size:14px;min-height:40px}
+.line {padding:12px;border-radius:14px;border:1px solid var(--edge);margin-bottom:10px;background:white;display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:10px}
+.line p {margin:5px 0;font-size:13px;white-space:pre-wrap}
+.line b {color:var(--purple);font-size:14px}
+.line .photo {width:70px;height:70px;border-radius:10px;overflow:hidden}
+.line .photo svg {width:36px}
+.lineTools {grid-column:1/-1;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.lineTools button:nth-child(2) {color:#79677b;font-weight:400}
+.lineTools .quantity {margin-left:auto}
+.cartBody h3 {margin:18px 0 10px;font-size:16px}
+.cartBody .rail .product {flex-basis:138px}
+.cartBody .info {padding:10px;font-size:14px}
+.cartBody .info>span {display:none}
+.cartBody .open .photo {height:100px;border-radius:0}
+.cartBody .open img {object-fit:cover}
+.checkout {max-height:48dvh;overflow:auto}
+#totals>div,#deal {display:flex;justify-content:space-between;padding:3px 0;font-size:14px;color:#6a586b}
+#totals strong {font-size:17px;color:var(--ink)}
+#deal {min-height:44px;width:100%;border-top:1px solid var(--edge);margin:7px 0;color:var(--purple)}
+.empty {margin:auto;padding:28px;text-align:center}
+.empty svg {width:70px;height:70px;color:#b795bc;stroke-width:1.2}
+.guest {display:flex;align-items:center;justify-content:space-between;border-radius:14px;background:#faf3fd;padding:6px 12px;margin-bottom:16px;gap:8px;font-size:14px}
+.guest button {min-height:42px;color:var(--purple)}
+@media(min-width:600px){
+  #viewCart {border-radius:18px 18px 0 0}
+  dialog.detail,dialog.basket {height:min(850px,92dvh);border-radius:22px}
+}

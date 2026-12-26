@@ -71,7 +71,7 @@ test('Cadastro com DDI brasileiro e confirmação de senha', async ({page}) => {
 
 test('Dados obrigatórios, revisão e acompanhamento', async ({page}) => {
   await page.goto(pathToFileURL('index.html').href)
-  await page.getByText('Topo de bolo Safari').click()
+  await page.locator('#items').getByText('Topo de bolo Safari').click()
   await page.getByLabel('Personalização').fill('Ana & Bia')
   await page.getByLabel('Aumentar quantidade').click()
   await page.getByText('Adicionar à sacola').click()

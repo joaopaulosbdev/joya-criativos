@@ -14,33 +14,49 @@
   <script defer src="pedidos/pedidos.js"></script>
   <script defer src="pedidos/endereco.js"></script>
   <script defer src="pedidos/login.js"></script>
+  <script defer src="pedidos/encomenda.js"></script>
   <script defer src="pedidos/conta.js"></script>
+  <link rel="stylesheet" href="catalogo/vitrine.css">
+  <link rel="stylesheet" href="sacola/compra.css">
+  <link rel="stylesheet" href="pedidos/menu.css">
+  <script defer src="catalogo/vitrine.js"></script>
+  <script defer src="sacola/entrega.js"></script>
+  <script defer src="pedidos/menu.js"></script>
 </head>
-<body>
-  <header>
-    <a href="./index.html" class="logo"><img src="logo.svg" alt="Joya Criativos"></a>
-    <label class="search"><i data-icon="search"></i><input type="search" placeholder="O que você procura?" aria-label="Buscar produtos"></label>
-    <a id="account" href="pedidos/index.html" aria-label="Minha conta e pedidos"><i data-icon="user"></i>Pedidos</a>
-    <button id="favorites" aria-label="Favoritos" aria-pressed="false"><i data-icon="heart"></i><span>Favoritos</span></button>
-    <button id="bag" aria-label="Sacola"><i data-icon="bag"></i><span>Sacola</span><b id="count">0</b></button>
-  </header>
+<body class="store">
   <main>
-    <section class="hero">
-      <small><i data-icon="stars"></i> Papelaria criativa</small>
-      <h1>Sua festa,<br><em>do seu jeito.</em></h1>
-      <button class="primary" id="kits">Ver kits de festa <i data-icon="arrow"></i></button>
+    <section class="identity">
+      <div class="hero"><button id="kits" aria-label="Ver categoria do banner"></button></div>
+      <div class="brand"><img src="logo.svg" alt=""></div>
+      <h1>Joya Criativos</h1>
+      <div class="about">Papelaria criativa <span>·</span> <button id="about">Mais informações <i data-icon="arrow"></i></button></div>
+      <p id="availability">Recebendo pedidos</p>
     </section>
-    <nav aria-label="Categorias"></nav>
+    <button class="estimate" id="estimate"><i data-icon="pin"></i><span>Calcular taxa e prazo de entrega</span><i data-icon="next"></i></button>
+    <nav class="catalogNav" aria-label="Categorias">
+      <button id="categoryMenu" aria-expanded="false" aria-controls="categories"><i data-icon="list"></i><span>Lista de categorias</span><i data-icon="down"></i></button>
+      <div id="categories" hidden></div>
+      <label class="search" hidden><i data-icon="search"></i><input type="search" placeholder="Buscar produto ou tema" aria-label="Buscar produtos"></label>
+      <button id="searchButton" aria-label="Pesquisar"><i data-icon="search"></i></button>
+      <button id="favorites" aria-label="Favoritos" aria-pressed="false"><i data-icon="heart"></i></button>
+      <button id="bag" aria-label="Sacola"><i data-icon="bag"></i><b id="count" hidden>0</b></button>
+    </nav>
+    <section id="highlights" hidden>
+      <div class="sectionTitle"><h2>Destaques</h2><div class="arrows">
+        <button aria-label="Destaque anterior"><i data-icon="back"></i></button>
+        <button aria-label="Próximo destaque"><i data-icon="next"></i></button>
+      </div></div>
+      <div class="rail"></div>
+    </section>
     <section id="products">
-      <div class="bar">
-        <h2>Todos os produtos</h2>
+      <div class="sectionTitle">
+        <h2>Produtos</h2>
         <div class="switch">
-          <button aria-label="Grade" aria-pressed="true"><i data-icon="grid"></i></button>
-          <button aria-label="Lista" aria-pressed="false"><i data-icon="list"></i></button>
+          <button aria-label="Grade" aria-pressed="false"><i data-icon="grid"></i></button>
+          <button aria-label="Lista" aria-pressed="true"><i data-icon="list"></i></button>
         </div>
       </div>
-      <div id="themes" class="themes" role="group" aria-label="Filtrar por tema"></div>
-      <div id="items"></div>
+      <div id="items" class="rows"></div>
     </section>
     <footer>
       <div class="social">
@@ -59,6 +75,7 @@
       <small>Desenvolvido por <a href="https://github.com/joaopaulosbdev" target="_blank" rel="noopener">joaopaulosbdev</a></small>
     </footer>
   </main>
+  <button id="viewCart" hidden><span><i data-icon="bag"></i><b></b></span>Ver sacola<strong></strong></button>
   <dialog aria-labelledby="title"></dialog>
 </body>
 </html>

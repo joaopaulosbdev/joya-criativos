@@ -2,7 +2,7 @@
   "name": "joya-criativos",
   "private": true,
   "scripts": {
-    "check": "node --check atualizacao/versao.js && node --check catalogo/catalogo.js && node --check catalogo/temas.js && node --check pedidos/historico.js && node --check catalogo/nuvem.js && node --check sacola/sacola.js && node --check admin/admin.js && node --check admin/acesso.js && node --check publicar.mjs && node --check pedidos/endereco.js && node --check pedidos/login.js && node --check pedidos/conta.js && node --check pedidos/pedidos.js && node --check admin/pedidos.js",
+    "check": "node --check admin/loja.js && node --check catalogo/vitrine.js && node --check pedidos/menu.js && node --check sacola/entrega.js && node --check pedidos/encomenda.js && node --check atualizacao/versao.js && node --check catalogo/catalogo.js && node --check catalogo/temas.js && node --check pedidos/historico.js && node --check catalogo/nuvem.js && node --check sacola/sacola.js && node --check admin/admin.js && node --check admin/acesso.js && node --check publicar.mjs && node --check pedidos/endereco.js && node --check pedidos/login.js && node --check pedidos/conta.js && node --check pedidos/pedidos.js && node --check admin/pedidos.js",
     "test": "playwright test"
   },
   "devDependencies": {

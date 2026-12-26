@@ -10,13 +10,18 @@ function formatPrice(cents) {
   return (cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 }
 
+function discount(order) {
+  return order.coupon && order.subtotal ? Math.round(order.subtotal * order.coupon.percent / 100) : 0
+}
+
 function orderText(order) {
   if (!order.method) return order.summary
   const mode = order.method === 'pickup' ? 'Retirada no local' : 'Entrega'
   const fee = order.fee ? ': ' + formatPrice(order.fee) : ' grátis'
-  const total = order.subtotal == null ? 'A combinar' : formatPrice(order.subtotal + order.fee)
+  const total = order.subtotal == null ? 'A combinar' : formatPrice(order.subtotal - discount(order) + order.fee)
   const address = order.method === 'pickup' && order.pickupAddress ? '\nEndereço de retirada: ' + order.pickupAddress : ''
-  return order.summary + '\n\n' + mode + fee + address + '\nTotal: ' + total
+  const promo = order.coupon ? '\nCupom ' + order.coupon.code + ': −' + formatPrice(discount(order)) : ''
+  return order.summary + promo + '\n\n' + mode + fee + address + '\nTotal: ' + total
 }
 
 function deliveryAddress(address) {
@@ -66,7 +71,7 @@ function orderCard(order, change) {
     label.append(select)
     body.append(label,save)
   } else {
-    body.append(contact(order))
+    if (order.status === 'Recebido' || order.status === 'Aguardando pagamento') body.append(contact(order))
   }
   return card
 }

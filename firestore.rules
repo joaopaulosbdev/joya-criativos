@@ -14,6 +14,10 @@ service cloud.firestore {
     match /private/catalog {
       allow get, create, update: if editor();
     }
+    match /coupons/{code} {
+      allow get: if code.matches('[A-Z0-9]{3,24}');
+      allow create, update, delete: if editor();
+    }
     match /images/{id} {
       allow get: if resource.data.visible == true || editor();
       allow create, update: if editor() && request.resource.data.url.size() < 400000;
@@ -21,13 +25,14 @@ service cloud.firestore {
     }
     function signedIn() {
       return request.auth != null
-        && (request.auth.token.firebase.sign_in_provider == 'password'
+        && (request.auth.token.firebase.sign_in_provider in ['anonymous','password']
           || (request.auth.token.firebase.sign_in_provider == 'google.com'
             && request.auth.token.email_verified == true));
     }
     function validPhone(customer) {
       return customer.phone is string && customer.phone.matches('[1-9][0-9]{9,10}')
-        && request.auth.token.email == customer.phone + '@clientes.joya-criativos.invalid';
+        && (request.auth.token.firebase.sign_in_provider == 'anonymous'
+          || request.auth.token.email == customer.phone + '@clientes.joya-criativos.invalid');
     }
     function filled(value, limit) {
       return value is string && value.size() <= limit && value.matches('.*\\S.*');
@@ -65,9 +70,17 @@ service cloud.firestore {
               && !('pickupAddress' in order)
               && order.fee == (order.customer.address.district.matches('(?i)cidade\\s+universit[áa]ria') ? 0 : config.get('fee',500))));
       }
+      function validCoupon(order) {
+        let c = order.coupon;
+        return order.subtotal is int && order.subtotal > 0 && c is map && c.keys().hasOnly(['code','percent'])
+          && c.code is string && c.code.matches('[A-Z0-9]{3,24}') && c.percent is int && c.percent > 0 && c.percent <= 100
+          && get(/databases/$(database)/documents/coupons/$(c.code)).data.percent == c.percent;
+      }
       function validOrder(order) {
-        return order.keys().hasOnly(['uid','customer','summary','status','createdAt','method','fee','subtotal','pickupAddress'])
+        return order.keys().hasOnly(['uid','customer','summary','status','createdAt','method','fee','subtotal','pickupAddress','coupon'])
           && order.uid == request.auth.uid && order.createdAt == request.time
+          && get(/databases/$(database)/documents/shop/catalog).data.get('paused',false) == false
+          && (!('coupon' in order) || validCoupon(order))
           && order.status == 'Recebido' && validCustomer(order.customer)
           && validShipping(order)
           && order.summary is string && order.summary.size() > 0 && order.summary.size() <= 60000;

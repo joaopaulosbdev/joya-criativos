@@ -6,7 +6,9 @@ async function authenticate(firebase, details, password, register) {
     await api.signInWithEmailAndPassword(auth,alias,password)
     return
   }
-  const {user} = await api.createUserWithEmailAndPassword(auth,alias,password)
+  const {user} = password
+    ? await api.createUserWithEmailAndPassword(auth,alias,password)
+    : await api.signInAnonymously(auth)
   try {
     await firestore.setDoc(ref('customers/'+user.uid),details)
   } catch {
@@ -20,10 +22,10 @@ function phoneLogin(enter, register = false, previousPhone = '') {
   show(title,`<form class="delivery">
     <label>Telefone com DDD<input name="phone" type="tel" autocomplete="username" required maxlength="20" placeholder="(82) 99999-9999"></label>
     ${register ? '<label>Nome completo<input name="name" autocomplete="name" required maxlength="100"></label>' : ''}
-    <label>Senha<input name="password" type="password" autocomplete="${register ? 'new-password' : 'current-password'}" required
+    ${register ? '<p>A senha é opcional. Sem ela, seus pedidos ficam disponíveis somente neste navegador.</p>' : ''}
+    <label>Senha<input name="password" type="password" autocomplete="${register ? 'new-password' : 'current-password'}" ${register ? '' : 'required'}
       ${register ? 'minlength="8" placeholder="Pelo menos 8 caracteres"' : ''}></label>
-    ${register ? `<label>Confirmar senha<input name="confirmation" type="password" autocomplete="new-password" required></label>
-      <fieldset class="address"></fieldset>` : ''}
+    ${register ? `<label>Confirmar senha<input name="confirmation" type="password" autocomplete="new-password"></label>` : ''}
     <p role="alert"></p>
     <button class="primary">${register ? 'Criar conta' : 'Entrar'}</button>
     <button class="more" type="button">${register ? 'Já tenho conta' : 'Criar conta'}</button>
@@ -32,7 +34,6 @@ function phoneLogin(enter, register = false, previousPhone = '') {
   const error = form.querySelector('[role=alert]')
   const fields = form.elements
   fields.phone.value = previousPhone
-  const readAddress = register && addressFields(form,'',false)
   form.querySelector('.more').onclick = () => phoneLogin(enter,!register,fields.phone.value)
   form.onsubmit = async event => {
     event.preventDefault()
@@ -51,8 +52,7 @@ function phoneLogin(enter, register = false, previousPhone = '') {
       error.textContent = 'As senhas precisam ser iguais.'
       return
     }
-    const details = register ? {phone,name,address:readAddress()} : {phone}
-    if (details.address === null) return
+    const details = register ? {phone,name,address:''} : {phone}
     const close = accountView.querySelector('.bar button')
     close.disabled = true
     accountView.oncancel = event => event.preventDefault()
