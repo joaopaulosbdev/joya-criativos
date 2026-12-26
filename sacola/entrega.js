@@ -44,11 +44,11 @@ function estimate(fromCart = false) {
     const {fee} = shippingFor(form.elements.method.value,input.value,config)
     input.disabled = input.parentElement.hidden = pickup
     form.querySelector('.lines').textContent = (pickup ?
-      'Retirada grátis · ' + (config.pickupAddress || 'Local a combinar com a Joya') :
+      'Retirada grátis · ' + pickupText(config.pickupAddress) :
       !input.value.trim() ? 'Entrega grátis em Cidade Universitária. Demais bairros: ' + formatPrice(config.fee) :
       fee ? 'Entrega: ' + formatPrice(fee) : 'Entrega grátis') +
       '\nPrazo: ' + (settings.leadTime || 'A combinar com a Joya')
-    if (pickup) pickupActions(form.querySelector('.lines'),config.pickupAddress)
+    if (pickup) pickupActions(form.querySelector('.lines'))
   }
   form.oninput = review
   review()

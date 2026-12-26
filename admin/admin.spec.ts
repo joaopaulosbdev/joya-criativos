@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url'
 test.use({channel:'msedge', viewport:{width:360,height:800}})
 
 test('Configurações na página preservam os rascunhos de outras seções', async ({page}) => {
+  await page.route('https://www.google.com/maps/embed**',r=>r.fulfill({body:'Mapa de teste',contentType:'text/html'}))
   await page.goto(pathToFileURL('admin/index.html').href)
   await page.evaluate(() => window.startEditor({products:[],categories:['Todos','Festa'],featured:1},
     async next => window.saved = next))
@@ -14,9 +15,13 @@ test('Configurações na página preservam os rascunhos de outras seções', asy
   await page.getByRole('button',{name:'Entrega',exact:true}).click()
   const fee = page.getByLabel('Taxa de entrega')
   await expect(fee).toHaveValue('5,00')
+  const route = page.getByRole('link',{name:'Traçar rota'})
+  const destination = await route.getAttribute('href')
+  expect(destination).toContain('destination_place_id=ChIJ2y0kep43AQcRI4nn2_WPRkM')
   for (const value of ['7,50','0,00']) {
     await fee.fill(value)
     await page.getByLabel('Endereço de retirada').fill('Rua das Flores, 10')
+    await expect(route).toHaveAttribute('href',destination!)
     await page.getByText('Salvar entrega').click()
     await page.getByRole('button',{name:'Horários'}).click()
     await expect(page.getByLabel('Pausar novos pedidos')).toBeChecked()

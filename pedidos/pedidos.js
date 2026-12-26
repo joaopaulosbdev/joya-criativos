@@ -19,7 +19,7 @@ function orderText(order) {
   const mode = order.method === 'pickup' ? 'Retirada no local' : 'Entrega'
   const fee = order.fee ? ': ' + formatPrice(order.fee) : ' grátis'
   const total = order.subtotal == null ? 'A combinar' : formatPrice(order.subtotal - discount(order) + order.fee)
-  const address = order.method === 'pickup' && order.pickupAddress ? '\nEndereço de retirada: ' + order.pickupAddress : ''
+  const address = order.method === 'pickup' ? '\nEndereço de retirada: ' + pickupText(order.pickupAddress) : ''
   const promo = order.coupon ? '\nCupom ' + order.coupon.code + ': −' + formatPrice(discount(order)) : ''
   return order.summary + promo + '\n\n' + mode + fee + address + '\nTotal: ' + total
 }
@@ -45,7 +45,7 @@ function orderCard(order, change) {
   badge.textContent = order.status
   badge.dataset.stage = order.status
   card.querySelector('.lines').textContent = orderText(order)
-  if (order.method === 'pickup') pickupActions(card.querySelector('.lines'),order.pickupAddress)
+  if (order.method === 'pickup') pickupActions(card.querySelector('.lines'))
   const destination = order.method === 'pickup' ? [name,phone] : [name,phone,deliveryAddress(address)]
   card.querySelector('.destination').textContent = destination.join('\n')
   const body = card.querySelector('div')

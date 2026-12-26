@@ -21,8 +21,8 @@ function renderStoreInfo() {
   info.querySelector('.note').textContent = settings.schedule || (settings.autoHours ? '' : 'Consulte pelo WhatsApp')
   info.querySelector('.lead').textContent = settings.leadTime || 'A combinar com a Joya'
   const pickup = info.querySelector('.pickup')
-  pickup.textContent = config.pickupAddress || 'Local a combinar com a Joya'
-  pickupActions(pickup,config.pickupAddress)
+  pickup.textContent = pickupText(config.pickupAddress)
+  pickupActions(pickup)
 }
 
 function checkoutHours(button) {

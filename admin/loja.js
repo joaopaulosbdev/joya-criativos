@@ -33,13 +33,9 @@ function setupStore(current,persist,refresh,orders) {
     preview()
     el('cover').dispatchEvent(new Event('input',{bubbles:true}))
   }
-  function previewPickup() {
-    const preview = el('pickupPreview')
-    preview.replaceChildren()
-    const address = el('pickupAddress').value.trim()
-    pickupActions(preview,address,address === current().delivery?.pickupAddress)
-  }
-  el('pickupAddress').oninput = previewPickup
+  const pickupPreview = el('pickupPreview')
+  pickupPreview.textContent = pickupPlace.address
+  pickupActions(pickupPreview)
   const pages = {
     hours:{
       keys:['schedule','leadTime','paused','week','autoHours'],
@@ -52,7 +48,6 @@ function setupStore(current,persist,refresh,orders) {
         const delivery = data.delivery ?? defaultDelivery
         el('deliveryFee').value = (delivery.fee / 100).toFixed(2).replace('.',',')
         el('pickupAddress').value = delivery.pickupAddress
-        previewPickup()
       },
       save(next) {
         const fee = readPrice(el('deliveryFee'),true)

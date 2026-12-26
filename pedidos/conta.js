@@ -121,8 +121,7 @@ function deliveryForm(customer,checkout,save) {
     area.disabled = area.hidden = choice.method === 'pickup'
     lines.textContent = orderText({...items,...choice})
     if (settings.leadTime) lines.textContent += '\nPrazo: ' + settings.leadTime
-    pickupActions(lines,choice.pickupAddress)
-    if (choice.method === 'pickup' && !choice.pickupAddress) lines.textContent += '\nCombine o endereço de retirada com a Joya.'
+    if (choice.method === 'pickup') pickupActions(lines)
   }
   if (checkout) {
     const confirm = form.querySelector('.primary')
@@ -188,10 +187,11 @@ function receipt(order,guest = false) {
   show('Pedido recebido','<p></p><a class="more" href="pedidos/index.html">Meus pedidos</a>')
   accountView.querySelector('p').textContent = 'Acompanhe o pedido ' + orderNumber(order) + ' em Meus pedidos.'
   accountView.querySelector('.more').before(contact(order))
-  if (order.pickupAddress) {
+  if (order.method === 'pickup') {
     const address = document.createElement('p')
-    address.textContent = 'Endereço de retirada: ' + order.pickupAddress
-    pickupActions(address,order.pickupAddress)
+    address.className = 'lines'
+    address.textContent = 'Endereço de retirada: ' + pickupText(order.pickupAddress)
+    pickupActions(address)
     accountView.append(address)
   }
   if (guest) accountView.insertAdjacentHTML('beforeend',`<p>Sem senha, seus pedidos ficam disponíveis apenas neste navegador enquanto você estiver conectado.</p>
